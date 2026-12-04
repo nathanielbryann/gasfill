@@ -17,8 +17,8 @@
   --map-land: #e3e8ed;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
   --inj: #2a78d6; --wdr: #e34948; --ttf: #e8833a; --band: rgba(123,134,148,.20); --window: rgba(36,67,200,.07);
-  /* own projection: Forecast Tracker colours */
-  --my-b: #00457A; --my-o: #10CE75; --my-c: #A5A5A5; --my-band: rgba(0,69,122,.11);
+  /* own projection: base and optimistic as in Forecast Tracker, conservative red (grey read as a past-winter line) */
+  --my-b: #00457A; --my-o: #10CE75; --my-c: #C0172B; --my-band: rgba(0,69,122,.11);
   /* fill %: one blue ramp, light = emptier, dark = fuller */
   --q0: #cde2fb; --q1: #b7d3f6; --q2: #9ec5f4; --q3: #86b6ef; --q4: #6da7ec; --q5: #5598e7; --q6: #3987e5; --q7: #2a78d6; --q8: #1c5cab; --q9: #104281;
   /* vs 5-year average: red below, blue above, grey about normal */
@@ -34,7 +34,7 @@
     --line: #25303b; --line-strong: #3a4653; --accent: #8399ff; --accent-ink: #0b1016; --accent-soft: #1d2645;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); --map-land: #222c37;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
-    --inj: #3987e5; --wdr: #e66767; --ttf: #d98a3a; --band: rgba(170,180,191,.16); --window: rgba(131,153,255,.10); --my-b: #a3cdf2; --my-o: #10CE75; --my-c: #9a9a9a; --my-band: rgba(163,205,242,.12);
+    --inj: #3987e5; --wdr: #e66767; --ttf: #d98a3a; --band: rgba(170,180,191,.16); --window: rgba(131,153,255,.10); --my-b: #a3cdf2; --my-o: #10CE75; --my-c: #ff6f7d; --my-band: rgba(163,205,242,.12);
     --q0: #0d366b; --q1: #104281; --q2: #184f95; --q3: #1c5cab; --q4: #256abf; --q5: #2a78d6; --q6: #3987e5; --q7: #5598e7; --q8: #86b6ef; --q9: #b7d3f6;
     --d1: #f6c2bd; --d2: #e7837c; --d3: #da5450; --d4: #a1302f; --d5: #5f6a77; --d6: #1c5cab; --d7: #3987e5; --d8: #6da7ec; --d9: #b7d3f6;
     color-scheme: dark;
@@ -45,7 +45,7 @@
   --line: #25303b; --line-strong: #3a4653; --accent: #8399ff; --accent-ink: #0b1016; --accent-soft: #1d2645;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); --map-land: #222c37;
   --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
-  --inj: #3987e5; --wdr: #e66767; --ttf: #d98a3a; --band: rgba(170,180,191,.16); --window: rgba(131,153,255,.10); --my-b: #a3cdf2; --my-o: #10CE75; --my-c: #9a9a9a; --my-band: rgba(163,205,242,.12);
+  --inj: #3987e5; --wdr: #e66767; --ttf: #d98a3a; --band: rgba(170,180,191,.16); --window: rgba(131,153,255,.10); --my-b: #a3cdf2; --my-o: #10CE75; --my-c: #ff6f7d; --my-band: rgba(163,205,242,.12);
   --q0: #0d366b; --q1: #104281; --q2: #184f95; --q3: #1c5cab; --q4: #256abf; --q5: #2a78d6; --q6: #3987e5; --q7: #5598e7; --q8: #86b6ef; --q9: #b7d3f6;
   --d1: #f6c2bd; --d2: #e7837c; --d3: #da5450; --d4: #a1302f; --d5: #5f6a77; --d6: #1c5cab; --d7: #3987e5; --d8: #6da7ec; --d9: #b7d3f6;
   color-scheme: dark;
@@ -182,6 +182,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 #ws-table tbody tr:hover td { background: var(--surface-2); }
 #ol-table tbody tr:hover td, #ol-ytable tbody tr:hover td { background: var(--surface-2); }
 #ol-ytable td.nm i, #ol-mtable td.nm i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
+#ol-mtable td.nm i { height: 4px; }
 .zp .ev { font-weight: 500; color: var(--muted); }
 .zp.opt { font-family: var(--f-body); font-weight: 600; }
 .lng-none { color: var(--muted); font-size: 13.5px; margin: 4px 0 0; }
@@ -1005,8 +1006,8 @@ let PJ = null;
 const PJS = {region: 'EU', since: ['1', '2', '3', 'all'].includes(String(lsGet('pj-since', 'all'))) ? String(lsGet('pj-since', 'all')) : 'all', show: lsGet('pj-show', 'all')};
 const CASES = ['base', 'optimistic', 'conservative'];
 const CASE_NAME = {base: 'Base', optimistic: 'Optimistic', conservative: 'Conservative'};
-const CASE_COL = {base: 'var(--ink)', optimistic: '#10CE75', conservative: '#A5A5A5'};    // case averages; base black, others as in Forecast Tracker
-const MYCOL = {base: 'var(--my-b)', optimistic: 'var(--my-o)', conservative: 'var(--my-c)'};   // own projection, Forecast Tracker colours (#00457A, #10CE75, #A5A5A5)
+const CASE_COL = {base: 'var(--ink)', optimistic: '#10CE75', conservative: 'var(--my-c)'};    // case averages; base black, optimistic green, conservative red
+const MYCOL = {base: 'var(--my-b)', optimistic: 'var(--my-o)', conservative: 'var(--my-c)'};   // own projection: #00457A, #10CE75, #C0172B
 const CASE_MARK = {base: '●', optimistic: '▲', conservative: '▼'};
 const pjOrg = s => s.mine ? 'My projection' : (s.short || s.org);
 const pjPubDay = p => p.length === 7 ? p + '-15' : p;   // a month-only publication date counts as mid-month
@@ -1049,9 +1050,9 @@ function myLayer(code, dates) {   // my three paths over a chart's dates; null i
 function myPlotParts(L) {   // series and band for plot(), and the key entries
   const lastOf = a => { for (let i = a.length - 1; i >= 0; i--) if (ok(a[i])) return a[i]; return null; };
   const cs = CASES.filter(c => L.M.ser[c]);
-  const series = cs.map(c => ({name: 'My ' + c, vals: L.v[c], color: MYCOL[c], width: c === 'base' ? 2.75 : 1.75, endLabel: 'my ' + c + ' ' + fmtN(lastOf(L.v[c]), 0) + '%'}));
+  const series = cs.map(c => ({name: 'My ' + c, vals: L.v[c], color: MYCOL[c], width: c === 'base' ? 3.5 : 2.75, endLabel: 'my ' + c + ' ' + fmtN(lastOf(L.v[c]), 0) + '%'}));
   const bands = L.M.ser.optimistic && L.M.ser.conservative ? [{lo: L.v.conservative, hi: L.v.optimistic, fill: 'var(--my-band)'}] : [];
-  const key = cs.map(c => '<span><i style="background:' + MYCOL[c] + (c === 'base' ? ';height:4px' : '') + '"></i>My ' + c + '</span>').join('') + (bands.length ? '<span><i class="box" style="background:var(--my-band)"></i>My range</span>' : '');
+  const key = cs.map(c => '<span><i style="background:' + MYCOL[c] + ';height:' + (c === 'base' ? 5 : 4) + 'px"></i>My ' + c + '</span>').join('') + (bands.length ? '<span><i class="box" style="background:var(--my-band)"></i>My range</span>' : '');
   return {series: series.reverse(), bands, key};   // base drawn last, on top of the other two
 }
 function myTip(L, i) { return CASES.filter(c => L.M.ser[c] && ok(L.v[c][i])).map(c => '<br>' + swatch(MYCOL[c]) + 'My ' + c + ' <b>' + fmtN(L.v[c][i], 1) + '%</b>').join(''); }
@@ -1154,7 +1155,7 @@ function renderProj() {
     if (!shown(r.x.case)) continue;
     const P = pjPts(r.e.s, r.x); P.forEach(p => ymax.push(p[1]));
     const tt = pjOrg(r.e.s) + ' · ' + CASE_NAME[r.x.case] + ': ' + r.x.scenario + ' · published ' + fmtPub(r.e.s.published) + (r.e.s.status === 'draft' ? ' · draft' : '');
-    if (P.length > 1) lines.push({P, c: r.c, w: r.e.s.mine ? (r.x.case === 'base' ? 3 : 2) : r.x.case === 'base' ? 2 : 1.25, op: r.x.case === 'base' || r.e.s.mine ? 1 : 0.6, z: (r.e.s.mine ? 2 : 0) + (r.x.case === 'base' ? 1 : 0)});
+    if (P.length > 1) lines.push({P, c: r.c, w: r.e.s.mine ? (r.x.case === 'base' ? 4 : 3) : r.x.case === 'base' ? 2 : 1.25, op: r.x.case === 'base' || r.e.s.mine ? 1 : 0.6, z: (r.e.s.mine ? 2 : 0) + (r.x.case === 'base' ? 1 : 0)});
     else if (P.length === 1) marks.push({d: P[0][0], v: P[0][1], c: r.c, case: r.x.case, t: tt + ': ' + (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(P[0][1], 1) + '%'});
   }
   marks.sort((a, b) => (a.case === 'base' ? 1 : 0) - (b.case === 'base' ? 1 : 0));
@@ -1172,7 +1173,7 @@ function renderProj() {
   const orgsShown = [...new Set(rows.filter(r => !r.e.s.mine && shown(r.x.case)).map(r => r.e.s.org))];
   $('#pj-key').innerHTML = (hasA ? '<span><i style="background:var(--muted);height:4px"></i>Actual</span>' : '') +
     orgsShown.map(o => '<span title="' + esc(o) + '"><i style="background:' + col.get(o) + '"></i>' + esc(pjOrg(PJ.sources.find(s => s.org === o))) + '</span>').join('') +
-    (mine ? CASES.filter(shown).map(c => '<span><i style="background:' + MYCOL[c] + (c === 'base' ? ';height:4px' : '') + '"></i>My ' + c + '</span>').join('') + (myBand ? '<span><i class="box" style="background:var(--my-band)"></i>My range</span>' : '') : '') +
+    (mine ? CASES.filter(shown).map(c => '<span><i style="background:' + MYCOL[c] + ';height:' + (c === 'base' ? 5 : 4) + 'px"></i>My ' + c + '</span>').join('') + (myBand ? '<span><i class="box" style="background:var(--my-band)"></i>My range</span>' : '') : '') +
     avgs.map(a => '<span><i style="background:' + a.c + ';height:4px"></i>' + esc(CASE_NAME[CASES.find(c => CASE_COL[c] === a.c)]) + ' average</span>').join('') +
     (band ? '<span><i class="box" style="background:var(--band)"></i>Gasfill what-if range</span>' : '') +
     '<span class="mut">● base · ▲ optimistic · ▼ conservative</span>';

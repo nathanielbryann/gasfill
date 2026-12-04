@@ -141,6 +141,7 @@ def test_my_projection():
             h.write("date,base,optimistic,conservative\n12/2/2026,,,\n12/3/2026,63.31,63.31,63.31\n12/4/2026,62.8,62.9,62.7\n")
         rows = mp.read_rows(f)
         assert [r[0] for r in rows] == ["2026-12-03", "2026-12-04"] and mp.check(rows) == [], rows
+        assert [r[0] for r in mp.read_rows(f, -1)] == ["2026-12-02", "2026-12-03"]
         src = mp.source(rows, "2026-12-04")
         assert src["mine"] and [x["case"] for x in src["series"]] == ["base", "optimistic", "conservative"]
         assert src["series"][0]["points"][1] == ["2026-12-04", 62.8]

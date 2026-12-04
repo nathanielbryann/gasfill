@@ -15,6 +15,7 @@ The script checks the numbers (0-100, dates in order, optimistic >= base >= cons
 Only the latest version is kept on the site; older ones stay in the git history.
 
     python scripts/import_my_projection.py path/to/file.csv --made 2026-12-04
+    python scripts/import_my_projection.py path/to/file.csv --shift-days -1   # move every date one day earlier
 """
 import argparse
 import csv
@@ -40,8 +41,8 @@ def parse_day(s):
     return dt.date.fromisoformat(s).isoformat()
 
 
-def read_rows(path):
-    """[(iso_day, {case: value})] for the rows that have all three values."""
+def read_rows(path, shift=0):
+    """[(iso_day, {case: value})] for the rows that have all three values; dates moved by `shift` days."""
     with open(path, newline="", encoding="utf-8-sig") as f:
         rd = csv.DictReader(f)
         head = [h.strip().lower() for h in rd.fieldnames or []]
@@ -58,7 +59,8 @@ def read_rows(path):
                 continue
             if not all(vals):
                 raise ValueError(f"line {k}: give all three cases or none")
-            rows.append((parse_day(r["date"]), {c: float(v) for c, v in zip(CASES, vals)}))
+            day = (dt.date.fromisoformat(parse_day(r["date"])) + dt.timedelta(days=shift)).isoformat()
+            rows.append((day, {c: float(v) for c, v in zip(CASES, vals)}))
     return rows
 
 
@@ -106,9 +108,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("csv")
     ap.add_argument("--made", default=dt.date.today().isoformat(), help="the day the projection was made (YYYY-MM-DD)")
+    ap.add_argument("--shift-days", type=int, default=0, help="move every date by this many days (e.g. -1 to line the first day up with the last actual)")
     a = ap.parse_args(argv)
     dt.date.fromisoformat(a.made)
-    rows = read_rows(a.csv)
+    rows = read_rows(a.csv, a.shift_days)
     errs = check(rows)
     if errs:
         print("Not imported:\n  " + "\n  ".join(errs[:20]), file=sys.stderr)
