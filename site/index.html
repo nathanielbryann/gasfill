@@ -377,7 +377,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <h3 class="ph-h3">Spare capacity by country <span id="tm-s-sub"></span></h3>
     <div class="tbl-scroll"><table id="tm-ctable"><thead></thead><tbody></tbody></table></div>
     <h3 class="ph-h3"><span id="tm-c-h" class="h">Send-out by terminal</span> <span id="tm-c-sub"></span></h3>
-    <div class="ctrl"><div class="presets" id="tm-presets"><button type="button" data-v="3m">3M</button><button type="button" data-v="1y">1Y</button><button type="button" data-v="2y">2Y</button><button type="button" data-v="all">Since 2021</button></div></div>
+    <div class="ctrl"><div class="presets" id="tm-presets"><button type="button" data-v="1m">1M</button><button type="button" data-v="3m">3M</button><button type="button" data-v="1y">1Y</button><button type="button" data-v="2y">2Y</button><button type="button" data-v="all">Since 2021</button></div></div>
     <div class="key" id="tm-key"></div>
     <div class="chart-wrap" id="tm-chart"></div>
     <div class="foot"><button class="btn sm" type="button" id="png-tm">Save PNG</button><button class="btn sm" type="button" id="dl-tm">Download CSV</button><span>7-day averages. Capacity is each terminal's declared send-out capacity (ALSI "DTRS").</span></div>
@@ -1287,6 +1287,9 @@ function presetRange(p) {
 }
 function paintPresets() { $('#h-presets').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ST.preset ? 'true' : 'false')); }
 function timeTicks(from, n) {
+  if (n <= 70) {   // short ranges: a tick every Monday, labelled with the date
+    const out = []; for (let i = 0; i < n; i++) { const d = addDays(from, i); if (new Date(d + 'T00:00:00Z').getUTCDay() === 1) out.push([i, fmtDM(d)]); } return out;
+  }
   const out = [], yrs = n > 500;
   for (let i = 0; i < n; i++) {
     const d = addDays(from, i);
@@ -2004,7 +2007,7 @@ function renderTerms() {
   $('#tm-ctable tbody').querySelectorAll('tr[data-c]').forEach(tr => tr.addEventListener('click', () => pickTerm(tr.dataset.c)));
   // stacked send-out: by terminal for a country, by country for the EU
   $('#tm-presets').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === TMS.preset ? 'true' : 'false'));
-  const to = d, from0 = TMS.preset === '3m' ? addDays(to, -91) : TMS.preset === '1y' ? addDays(to, -365) : TMS.preset === '2y' ? addDays(to, -730) : TM.start;
+  const to = d, from0 = TMS.preset === '1m' ? addDays(to, -30) : TMS.preset === '3m' ? addDays(to, -91) : TMS.preset === '1y' ? addDays(to, -365) : TMS.preset === '2y' ? addDays(to, -730) : TM.start;
   const from = from0 < TM.start ? TM.start : from0, n = daysBetween(from, to) + 1, days = Array.from({length: n}, (_, i) => addDays(from, i));
   const live = (id, x) => TM.series[id].last >= addDays(x, -3) && TM.series[id].first <= x;
   let layers, allIds;
@@ -2042,7 +2045,7 @@ $('#png-tm').addEventListener('click', () => savePNG({
   blocks: [{el: $('#tm-chart'), keyEl: $('#tm-key')}], foot: 'Source: GIE ALSI (alsi.gie.eu), terminal data · Gasfill · data to ' + fmtDay(TM.end),
 }));
 $('#dl-tm').addEventListener('click', () => {
-  const cc = TMS.code, d = ST.date > TM.end ? TM.end : ST.date, from = TMS.preset === 'all' ? TM.start : addDays(d, TMS.preset === '3m' ? -91 : TMS.preset === '1y' ? -365 : -730);
+  const cc = TMS.code, d = ST.date > TM.end ? TM.end : ST.date, from = TMS.preset === 'all' ? TM.start : addDays(d, TMS.preset === '1m' ? -30 : TMS.preset === '3m' ? -91 : TMS.preset === '1y' ? -365 : -730);
   const out = [['date', 'country', 'terminal', 'operator', 'sendout_gwh_d', 'sendout_7d_avg_gwh_d', 'capacity_dtrs_gwh_d', 'in_tanks_gwh', 'max_inventory_gwh', 'status']];
   const rowsAll = TM.meta.terminals.filter(t => inScope(t, cc) && TM.series[t.id] && TM.series[t.id].last >= from && TM.series[t.id].first <= d);
   for (let t = from < TM.start ? TM.start : from; t <= d; t = addDays(t, 1)) for (const r of rowsAll) {
