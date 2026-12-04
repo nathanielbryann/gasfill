@@ -172,22 +172,22 @@
    "id": "oies-insight186-2026-11",
    "org": "Oxford Institute for Energy Studies",
    "short": "OIES",
-   "title": "Gas Market Winter Outlook 2026-27 (OIES Insight 186)",
+   "title": "Gas Market Winter Outlook: LNG Market Uncertainty and Lower-Than-Usual European Stocks Underpin Continued Price Volatility (OIES Energy Insight 186)",
    "url": "https://www.oxfordenergy.org/wpcms/wp-content/uploads/2026/11/Insight-186-Gas-Market-Winter-Outlook-2026-27.pdf",
-   "published": "2026-11",
+   "published": "2026-11-30",
    "access": "public",
    "status": "draft",
    "added": "2026-12-04",
-   "capacity_bcm": 105.8,
-   "note": "EU-27 stocks on 1 April 2027 in bcm, read from the labels of Figure 20. No day of publication given (text dated about 20–22 Nov). % uses 105.8 bcm, calibrated so the paper's 29.5 bcm on 1 Apr 2026 equals AGSI's 27.9% that day. Paper's 'most likely' outcome: 5–10 bcm below 1 Apr 2026. Cases are set by the storage outcome: scenarios ending above the paper's base case are optimistic, those below are conservative (the paper's 50/50 split draws more from storage than its LNG-favoured split).",
+   "capacity_bcm": 105.9,
+   "note": "EU-27 stocks in bcm, checked against the PDF. End-of-winter stocks = 79 bcm on 1 Nov 2026 minus each scenario's winter storage withdrawal (Figure 20, p. 21; method on p. 23). % uses 105.9 bcm, calibrated so the paper's 29.5 bcm (1 Apr 2026), 79 bcm (1 Nov) and 73.4 bcm (20 Nov) match AGSI's fill levels on those days. Cases are set by the storage outcome: above the paper's base case = optimistic, below = conservative (the 50/50 splits draw more from storage than the 60/40 LNG-favoured ones). The paper also calls 15–25 bcm by end of winter likely (p. 23) and its most likely outcome 5–10 bcm below 1 Apr 2026 (p. 2); those ranges are not plotted.",
    "series": [
     {
      "region": "EU",
-     "scenario": "Base case",
+     "scenario": "Base case (55/45 LNG/storage split, as last winter)",
      "case": "base",
      "unit": "bcm",
      "read": "chart",
-     "where": "Figure 20 labels; text: middle range 21–24 bcm",
+     "where": "Figure 20 (p. 21): storage withdrawal 56 bcm from 79 bcm on 1 Nov (p. 23)",
      "points": [
       [
        "2027-04-01",
@@ -197,11 +197,11 @@
     },
     {
      "region": "EU",
-     "scenario": "Low demand, high supply, LNG-favoured",
+     "scenario": "Low demand, high supply, 60/40 LNG-favoured",
      "case": "optimistic",
      "unit": "bcm",
      "read": "chart",
-     "where": "Figure 20 labels",
+     "where": "Figure 20 (p. 21): storage withdrawal 46 bcm from 79 bcm on 1 Nov (p. 23)",
      "points": [
       [
        "2027-04-01",
@@ -211,25 +211,11 @@
     },
     {
      "region": "EU",
-     "scenario": "Low demand, high supply, 50/50",
-     "case": "conservative",
-     "unit": "bcm",
-     "read": "chart",
-     "where": "Figure 20 labels",
-     "points": [
-      [
-       "2027-04-01",
-       21
-      ]
-     ]
-    },
-    {
-     "region": "EU",
-     "scenario": "High demand, low supply, LNG-favoured",
+     "scenario": "High demand, low supply, 60/40 LNG-favoured",
      "case": "optimistic",
      "unit": "bcm",
      "read": "chart",
-     "where": "Figure 20 labels",
+     "where": "Figure 20 (p. 21): storage withdrawal 55 bcm from 79 bcm on 1 Nov (p. 23)",
      "points": [
       [
        "2027-04-01",
@@ -239,11 +225,39 @@
     },
     {
      "region": "EU",
+     "scenario": "Low demand, high supply, 50/50",
+     "case": "conservative",
+     "unit": "bcm",
+     "read": "chart",
+     "where": "Figure 20 (p. 21): storage withdrawal 58 bcm from 79 bcm on 1 Nov (p. 23)",
+     "points": [
+      [
+       "2027-04-01",
+       21
+      ]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Same drawdown from 20 Nov as last winter (56 bcm)",
+     "case": "conservative",
+     "unit": "bcm",
+     "read": "text",
+     "where": "p. 14: 'stocks of around 17.4 Bcm'",
+     "points": [
+      [
+       "2027-03-31",
+       17.4
+      ]
+     ]
+    },
+    {
+     "region": "EU",
      "scenario": "High demand, low supply, 50/50",
      "case": "conservative",
      "unit": "bcm",
      "read": "chart",
-     "where": "Figure 20 labels; text: 'as low as 11 Bcm'",
+     "where": "Figure 20 (p. 21): storage withdrawal 69 bcm from 79 bcm on 1 Nov (p. 23)",
      "points": [
       [
        "2027-04-01",
@@ -251,7 +265,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "published_note": "the paper is dated 'November 2026'; 30 Nov is the PDF's creation date; data to 20 Nov"
   },
   {
    "id": "iea-ggsr-2026-11-03",
