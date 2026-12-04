@@ -299,8 +299,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
   <section class="panel" id="proj" hidden>
     <div class="chart-head"><h2>Projections <span class="sub" id="pj-sub"></span></h2></div>
-    <p class="map-note" style="margin:0 0 12px;max-width:none">End-of-winter storage projections from other organisations, against the actual level and Gasfill's what-if range. To add one, send Claude a link, PDF or screenshot in chat; it is checked with you and saved here.</p>
-    <div class="ctrl"><span class="lbl">Region</span><div class="chips" id="pj-chips"></div></div>
+    <p class="map-note" style="margin:0 0 12px;max-width:none">End-of-winter EU storage projections from other organisations, against the actual level and Gasfill's what-if range. To add one, send Claude a link, PDF or screenshot in chat; it is checked with you and saved here.</p>
     <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
       <span class="lbl">Published</span>
       <div class="seg seg-sm" id="pj-since" role="group" aria-label="Published within"><button type="button" data-v="1">1M</button><button type="button" data-v="3">3M</button><button type="button" data-v="6">6M</button><button type="button" data-v="12">12M</button><button type="button" data-v="all">All</button></div>
@@ -1074,11 +1073,8 @@ function pjPlot(box, o) {
 }
 function renderProj() {
   if (!S || !PJ) return;
-  const regs = pjRegions(); if (!regs.length) return;
-  if (!PJS.region || !regs.includes(PJS.region)) PJS.region = regs.includes(ST.code) ? ST.code : regs[0];
+  PJS.region = 'EU';   // Europe only (EU total)
   const region = PJS.region, W = pjWinter(LAST), hasA = !!S.series[region] && !!CM[region];
-  $('#pj-chips').innerHTML = regs.map(r => '<button type="button" class="zp" data-r="' + r + '" aria-pressed="' + (r === region) + '" title="' + esc(pjName(r)) + '"><i style="background:var(--ink)"></i>' + esc(r) + '</button>').join('');
-  $('#pj-chips').querySelectorAll('.zp').forEach(b => b.addEventListener('click', () => { PJS.region = b.dataset.r; renderProj(); }));
   const eds = pjEditions(region, W), others = eds.filter(e => !e.s.mine), mine = eds.find(e => e.s.mine), col = pjOrgColours();
   // own projection: one case at a time
   const myCases = mine ? mine.ser.map(x => x.scenario) : [];
