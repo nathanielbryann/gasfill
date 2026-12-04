@@ -133,8 +133,30 @@ def test_projections_check():
     print("projections check ok")
 
 
+def test_my_projection():
+    import import_my_projection as mp
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, "p.csv")
+        with open(f, "w") as h:
+            h.write("date,base,optimistic,conservative\n12/2/2026,,,\n12/3/2026,63.31,63.31,63.31\n12/4/2026,62.8,62.9,62.7\n")
+        rows = mp.read_rows(f)
+        assert [r[0] for r in rows] == ["2026-12-03", "2026-12-04"] and mp.check(rows) == [], rows
+        src = mp.source(rows, "2026-12-04")
+        assert src["mine"] and [x["case"] for x in src["series"]] == ["base", "optimistic", "conservative"]
+        assert src["series"][0]["points"][1] == ["2026-12-04", 62.8]
+        assert any("optimistic >= base" in e for e in mp.check([("2026-12-05", {"base": 50, "optimistic": 49, "conservative": 48})]))
+        assert any("outside 0-100" in e for e in mp.check([("2026-12-05", {"base": 50, "optimistic": 101, "conservative": 48})]))
+        txt = mp.dumps({"series": [{"points": [["2027-03-31", 18.4]]}]})
+        assert '["2027-03-31", 18.4]' in txt, txt
+    import check_projections as cp
+    two = {"sources": [dict(mp.source(rows, "2026-12-04"), id="m1"), dict(mp.source(rows, "2026-12-05"), id="m2")]}
+    assert any("marked mine" in e for e in cp.check(two))
+    print("my projection import ok")
+
+
 if __name__ == "__main__":
     test_listing()
+    test_my_projection()
     test_projections_check()
     test_terminal_countries()
     test_jsonstat()

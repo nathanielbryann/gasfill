@@ -17,6 +17,10 @@ Same look as Spotrank, but no game.
 - `site/data/projections.json` holds storage projections from other organisations (one entry per edition,
   with publication date, scenarios, units and where each value was read). They are added via chat with
   Claude and checked with `python scripts/check_projections.py`; status `draft` until approved.
+- `site/data/my_projection.csv` is Nathaniel's own daily EU projection (date, base, optimistic, conservative,
+  % full). Import a new version with `python scripts/import_my_projection.py file.csv --made YYYY-MM-DD`:
+  it checks the values (0-100, optimistic >= base >= conservative), rewrites the CSV with ISO dates and
+  replaces the `mine` entry in `projections.json`. Only the latest version is kept; older ones are in git.
 - `site/data/demand.json` holds monthly gas demand from Eurostat (`nrg_cb_gasm`, inland consumption,
   TWh), written by `scripts/fetch_demand.py`. No key needed. Eurostat publishes each month about two
   to three months later; the country code used is `eurostat` in `config.json` (EU -> `EU27_2020`, `null` = none).

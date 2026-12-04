@@ -17,6 +17,8 @@
   --map-land: #e3e8ed;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
   --inj: #2a78d6; --wdr: #e34948; --ttf: #e8833a; --band: rgba(123,134,148,.20); --window: rgba(36,67,200,.07);
+  /* own projection: Forecast Tracker colours */
+  --my-b: #00457A; --my-o: #10CE75; --my-c: #A5A5A5; --my-band: rgba(0,69,122,.11);
   /* fill %: one blue ramp, light = emptier, dark = fuller */
   --q0: #cde2fb; --q1: #b7d3f6; --q2: #9ec5f4; --q3: #86b6ef; --q4: #6da7ec; --q5: #5598e7; --q6: #3987e5; --q7: #2a78d6; --q8: #1c5cab; --q9: #104281;
   /* vs 5-year average: red below, blue above, grey about normal */
@@ -32,7 +34,7 @@
     --line: #25303b; --line-strong: #3a4653; --accent: #8399ff; --accent-ink: #0b1016; --accent-soft: #1d2645;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); --map-land: #222c37;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
-    --inj: #3987e5; --wdr: #e66767; --ttf: #d98a3a; --band: rgba(170,180,191,.16); --window: rgba(131,153,255,.10);
+    --inj: #3987e5; --wdr: #e66767; --ttf: #d98a3a; --band: rgba(170,180,191,.16); --window: rgba(131,153,255,.10); --my-b: #a3cdf2; --my-o: #10CE75; --my-c: #9a9a9a; --my-band: rgba(163,205,242,.12);
     --q0: #0d366b; --q1: #104281; --q2: #184f95; --q3: #1c5cab; --q4: #256abf; --q5: #2a78d6; --q6: #3987e5; --q7: #5598e7; --q8: #86b6ef; --q9: #b7d3f6;
     --d1: #f6c2bd; --d2: #e7837c; --d3: #da5450; --d4: #a1302f; --d5: #5f6a77; --d6: #1c5cab; --d7: #3987e5; --d8: #6da7ec; --d9: #b7d3f6;
     color-scheme: dark;
@@ -43,7 +45,7 @@
   --line: #25303b; --line-strong: #3a4653; --accent: #8399ff; --accent-ink: #0b1016; --accent-soft: #1d2645;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35); --map-land: #222c37;
   --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
-  --inj: #3987e5; --wdr: #e66767; --ttf: #d98a3a; --band: rgba(170,180,191,.16); --window: rgba(131,153,255,.10);
+  --inj: #3987e5; --wdr: #e66767; --ttf: #d98a3a; --band: rgba(170,180,191,.16); --window: rgba(131,153,255,.10); --my-b: #a3cdf2; --my-o: #10CE75; --my-c: #9a9a9a; --my-band: rgba(163,205,242,.12);
   --q0: #0d366b; --q1: #104281; --q2: #184f95; --q3: #1c5cab; --q4: #256abf; --q5: #2a78d6; --q6: #3987e5; --q7: #5598e7; --q8: #86b6ef; --q9: #b7d3f6;
   --d1: #f6c2bd; --d2: #e7837c; --d3: #da5450; --d4: #a1302f; --d5: #5f6a77; --d6: #1c5cab; --d7: #3987e5; --d8: #6da7ec; --d9: #b7d3f6;
   color-scheme: dark;
@@ -179,7 +181,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 #ol-table tbody tr, #ol-ytable tbody tr, #ws-table tbody tr { cursor: pointer; }
 #ws-table tbody tr:hover td { background: var(--surface-2); }
 #ol-table tbody tr:hover td, #ol-ytable tbody tr:hover td { background: var(--surface-2); }
-#ol-ytable td.nm i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
+#ol-ytable td.nm i, #ol-mtable td.nm i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
 .zp .ev { font-weight: 500; color: var(--muted); }
 .zp.opt { font-family: var(--f-body); font-weight: 600; }
 .lng-none { color: var(--muted); font-size: 13.5px; margin: 4px 0 0; }
@@ -269,7 +271,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
       <div class="tbl-scroll"><table id="ws-table"><thead></thead><tbody></tbody></table></div>
       <h3 class="ph-h3">Tracking against past winters <span id="ws-c-sub"></span></h3>
       <p class="sub-p whatif" id="ws-note"></p>
-      <div class="ctrl"><span class="lbl">What-if, like</span><div class="chips" id="ws-years"></div></div>
+      <div class="ctrl"><span class="lbl">What-if, like</span><div class="chips" id="ws-years"></div><div class="chips push" id="ws-my"></div></div>
       <div class="key" id="ws-key"></div>
       <div class="chart-wrap" id="ws-chart"></div>
       <h3 class="ph-h3">Milestones ahead <span id="ws-m-sub"></span></h3>
@@ -286,9 +288,13 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
       <span class="lbl">Country</span><div class="chips" id="ol-chips"></div>
       <div class="seg seg-sm push" id="ol-n" role="group" aria-label="Past years used"><button type="button" data-v="5">Last 5 years</button><button type="button" data-v="10">Since 2016</button></div>
     </div>
-    <div class="ctrl"><span class="lbl" id="ol-y-lbl">Past winters</span><div class="chips" id="ol-years"></div></div>
+    <div class="ctrl"><span class="lbl" id="ol-y-lbl">Past winters</span><div class="chips" id="ol-years"></div><div class="chips push" id="ol-my"></div></div>
     <div class="key" id="ol-key"></div>
     <div class="chart-wrap" id="ol-chart"></div>
+    <div id="ol-mine" hidden>
+      <h3 class="ph-h3">My projection against the what-ifs <span id="ol-m-sub"></span></h3>
+      <div class="tbl-scroll"><table id="ol-mtable"><thead></thead><tbody></tbody></table></div>
+    </div>
     <h3 class="ph-h3" id="ol-t-title">All countries</h3>
     <div class="tbl-scroll"><table id="ol-table"><thead></thead><tbody></tbody></table></div>
     <h3 class="ph-h3" id="ol-y-title">By past winter</h3>
@@ -299,12 +305,13 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
   <section class="panel" id="proj" hidden>
     <div class="chart-head"><h2>Projections <span class="sub" id="pj-sub"></span></h2></div>
-    <p class="map-note" style="margin:0 0 12px;max-width:none">End-of-winter EU storage projections from other organisations, against the actual level and Gasfill's what-if range. To add one, send Claude a link, PDF or screenshot in chat; it is checked with you and saved here.</p>
+    <p class="map-note" style="margin:0 0 12px;max-width:none">End-of-winter EU storage projections from other organisations, against the actual level and Gasfill's what-if range. To add one, send Claude a link, PDF or screenshot in chat; it is checked with you and saved here. Your own projection is the thick blue path, with its optimistic–conservative range shaded; it is never part of the averages.</p>
     <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
       <span class="lbl">Published</span>
       <div class="seg seg-sm" id="pj-since" role="group" aria-label="Published within"><button type="button" data-v="1">1M</button><button type="button" data-v="2">2M</button><button type="button" data-v="3">3M</button><button type="button" data-v="all">All</button></div>
       <span class="lbl">Show</span>
       <div class="seg seg-sm" id="pj-show" role="group" aria-label="Cases"><button type="button" data-v="all">All cases</button><button type="button" data-v="base">● Base</button><button type="button" data-v="optimistic">▲ Optimistic</button><button type="button" data-v="conservative">▼ Conservative</button></div>
+      <div class="chips push" id="pj-my"></div>
     </div>
     <div class="kpis" id="pj-kpis"></div>
     <div class="key" id="pj-key"></div>
@@ -419,6 +426,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
       <li><b>Winter outlook:</b> starts from the chosen day's fill level and adds, day by day, the change in storage of the same calendar days in each past year (gas in storage change divided by that year's working gas volume, so capacity changes don't distort it), kept between 0% and 100%. Each past year gives one path; the chart shows them all, their median and range. From April to September it becomes a refill outlook to 1 December. It is a what-if on past patterns, not a forecast: it doesn't know this winter's weather, prices or LNG supply, and a nearly empty store can't withdraw as fast as a full one.</li>
       <li><b>Injection &amp; withdrawal:</b> injection and withdrawal are AGSI+ daily flows (GWh/d); net flow is injection minus withdrawal. <i>Days left at this pace</i> divides gas in storage (or the gap to 30% or 90%) by the last 7 days' average net flow, so it assumes that pace holds. <i>Cumulative since the season started</i> is the change in gas in storage since the end of 30 September (withdrawal season) or 31 March (injection season), in TWh. A season starts on the first day of a 14-day run in which the centred 7-day average net flow keeps the same sign, searched from the winter low (injection) or the autumn peak (withdrawal), so a short mild spell mid-winter doesn't count. Season totals add up daily injection (April–September) or withdrawal (October–March), so they are gross flows.</li>
       <li><b>Winter so far:</b> compares the change in gas in storage since the chosen start (end of 30 September, end of 31 October, or the day before the country's withdrawal season began) with the same calendar days in each past winter since 2016, as a share of each year's capacity; rank 1 is the biggest drop. <i>Pace vs normal</i> compares the average net flow over those days with the five previous winters. <i>Tracking like</i> starts the winter outlook from the chosen start and names the past winters whose paths stayed closest to what actually happened (smallest average gap). <i>Milestones</i> come from the outlook run from the chosen day, plus a straight-line projection at the last 7 days' pace. Germany's 30% on 1 February is the national rule for winter 2026/27 (Gasspeicherfüllstandsverordnung, in force until 31 March 2027).</li>
+      <li><b>My projection:</b> your own daily EU fill path in three cases (base, optimistic, conservative), kept in <code>data/my_projection.csv</code> and imported with <code>scripts/import_my_projection.py</code>, which checks that every value is 0–100% and that optimistic ≥ base ≥ conservative. Only the latest version is shown (earlier ones stay in the git history). It is drawn on Winter so far, Winter outlook and Projections and can be hidden with the <i>My projection</i> switch in any of them; it is never part of the case averages. In the Winter outlook table, <i>closest what-if</i> is the past winter whose what-if path has the smallest average gap to your path over the days both cover.</li>
       <li><b>Projections:</b> values from other organisations' reports, added via chat with Claude and kept in <code>data/projections.json</code> with the publication date, the scenario, where in the report each value was read (text, table or chart) and whether it is still a draft. Values given in bcm are converted with the source's own storage capacity when it states one (otherwise 10.55 TWh per bcm and the AGSI+ working gas volume); TWh with the AGSI+ working gas volume. Every scenario is filed as base, optimistic (lower demand or more supply than the base case) or conservative (higher demand, less supply or disruption), following the source's own assumptions. Each case's average and median take one value per organisation (the mean of its scenarios in that case) from its latest edition in the selected period; drafts are included and marked in the table. <i>Gasfill what-if</i> is the winter outlook above: today's level plus each past winter's day-by-day changes. Paywalled projections are shown as reported in the press and marked as such.</li>
       <li><b>Demand:</b> <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table" target="_blank" rel="noopener">Eurostat nrg_cb_gasm</a>, monthly inland consumption of natural gas (code IC_CAL_MG, TJ on a gross calorific value basis, shown in TWh), published about two to three months late; recent months are often provisional. <i>Share of a year's demand</i> is gas in storage divided by demand in the 12 complete months before that day (or the latest 12 Eurostat has). The <i>AGSI reference</i> version uses the yearly consumption figure that AGSI+ itself publishes for each country (the basis of the EU rule's alternative target of 35% of annual consumption); it is a reported reference, not measured demand. <i>Weeks of winter demand</i> divides gas in storage by the average daily demand of the latest Dec–Feb before that day; it is not how long storage lasts, because production, pipeline imports and LNG keep flowing. <i>Storage's share of winter demand</i> is a month's net withdrawal (AGSI+) divided by that month's demand.</li>
       <li><b>LNG terminals:</b> <a href="https://alsi.gie.eu" target="_blank" rel="noopener">GIE ALSI</a> data for every LNG terminal in the EU since 2021, as ALSI lists them. The EU view adds them up by country (the seven largest by capacity, the rest as "Other"); its total can differ slightly from ALSI's own EU figure when an operator reports late. When a terminal changes operator, ALSI lists it twice; the charts join the two into one terminal. <i>Use of capacity</i> is the 7-day average send-out divided by the terminal's declared total reference send-out (DTRS), the capacity the operator declares. <i>Spare</i> is capacity minus send-out: how much more a country could regasify if cargoes arrived; it says nothing about whether cargoes are available. <i>Tank level</i> is LNG in tanks against the declared maximum inventory (DTMI). A terminal counts as idle when its 7-day send-out is below 5% of capacity. Terminals with no data in the last 30 days are left out.</li>
@@ -551,6 +559,7 @@ function plot(box, o) {
   const take = v => { if (ok(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } };
   (o.series || []).forEach(s => s.vals.forEach(take));
   if (o.band) { o.band.lo.forEach(take); o.band.hi.forEach(take); }
+  for (const b of o.bands || []) { b.lo.forEach(take); b.hi.forEach(take); }
   (o.bars || []).forEach(b => take(b.v));
   (o.refs || []).forEach(r => take(r.v));
   if (lo === Infinity) { box.innerHTML = '<p class="map-msg" style="padding:30px 0">No data for this selection.</p>'; return null; }
@@ -581,14 +590,14 @@ function plot(box, o) {
       s += '<line x1="' + tx.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y1="' + (H - padB) + '" y2="' + (H - padB + 4) + '" stroke="var(--line-strong)"/>';
       s += '<text x="' + tx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + esc(lab) + '</text>';
     } }
-  if (o.band) {
+  for (const B of (o.band ? [o.band] : []).concat(o.bands || [])) {
     let up = '', dn = '', segs = [], cur = [];
-    o.band.lo.forEach((v, i) => { const w = o.band.hi[i]; if (ok(v) && ok(w)) cur.push(i); else if (cur.length) { segs.push(cur); cur = []; } });
+    B.lo.forEach((v, i) => { const w = B.hi[i]; if (ok(v) && ok(w)) cur.push(i); else if (cur.length) { segs.push(cur); cur = []; } });
     if (cur.length) segs.push(cur);
     for (const sg of segs) {
-      up = sg.map((i, k) => (k ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(o.band.hi[i]).toFixed(1)).join('');
-      dn = sg.slice().reverse().map(i => 'L' + x(i).toFixed(1) + ',' + y(o.band.lo[i]).toFixed(1)).join('');
-      s += '<path d="' + up + dn + 'Z" fill="var(--band)"/>';
+      up = sg.map((i, k) => (k ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(B.hi[i]).toFixed(1)).join('');
+      dn = sg.slice().reverse().map(i => 'L' + x(i).toFixed(1) + ',' + y(B.lo[i]).toFixed(1)).join('');
+      s += '<path d="' + up + dn + 'Z" fill="' + (B.fill || 'var(--band)') + '"/>';
     }
   }
   if (o.bars && o.bars.length) {
@@ -997,7 +1006,7 @@ const PJS = {region: 'EU', since: ['1', '2', '3', 'all'].includes(String(lsGet('
 const CASES = ['base', 'optimistic', 'conservative'];
 const CASE_NAME = {base: 'Base', optimistic: 'Optimistic', conservative: 'Conservative'};
 const CASE_COL = {base: 'var(--ink)', optimistic: '#10CE75', conservative: '#A5A5A5'};    // case averages; base black, others as in Forecast Tracker
-const MYCOL = {base: '#00457A', optimistic: '#10CE75', conservative: '#A5A5A5'};           // own projection, same colours as Forecast Tracker
+const MYCOL = {base: 'var(--my-b)', optimistic: 'var(--my-o)', conservative: 'var(--my-c)'};   // own projection, Forecast Tracker colours (#00457A, #10CE75, #A5A5A5)
 const CASE_MARK = {base: '●', optimistic: '▲', conservative: '▼'};
 const pjOrg = s => s.mine ? 'My projection' : (s.short || s.org);
 const pjPubDay = p => p.length === 7 ? p + '-15' : p;   // a month-only publication date counts as mid-month
@@ -1022,10 +1031,40 @@ function pjAt(src, ser, d) {   // % at day d: a single point within 5 days, or l
   for (let i = 1; i < P.length; i++) if (P[i - 1][0] <= d && d <= P[i][0]) { const a = daysBetween(P[i - 1][0], d), b = daysBetween(P[i - 1][0], P[i][0]); return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * a / b; }
   return null;
 }
+/* my own projection (the "mine" source): shown on Winter so far, Winter outlook and Projections, with one shared switch */
+const MY = {show: lsGet('my-show', true) !== false};
+function myOf(code) {   // {s, ser, first, last, at(case, day)} for a country, or null
+  if (!PJ) return null;
+  const s = PJ.sources.find(x => x.mine); if (!s) return null;
+  const ser = {}; for (const c of CASES) { const x = s.series.find(q => q.region === code && q.case === c); if (x) ser[c] = x; }
+  if (!ser.base) return null;
+  const P = pjPts(s, ser.base); if (!P.length) return null;
+  return {s, ser, first: P[0][0], last: P[P.length - 1][0], at: (c, d) => ser[c] ? pjAt(s, ser[c], d) : null};
+}
+function myLayer(code, dates) {   // my three paths over a chart's dates; null if none overlaps (ignores the switch)
+  const M = myOf(code); if (!M || !dates.length || M.last < dates[0] || M.first > dates[dates.length - 1]) return null;
+  const v = {}; for (const c of CASES) v[c] = dates.map(t => M.at(c, t));
+  return {M, v};
+}
+function myPlotParts(L) {   // series and band for plot(), and the key entries
+  const lastOf = a => { for (let i = a.length - 1; i >= 0; i--) if (ok(a[i])) return a[i]; return null; };
+  const cs = CASES.filter(c => L.M.ser[c]);
+  const series = cs.map(c => ({name: 'My ' + c, vals: L.v[c], color: MYCOL[c], width: c === 'base' ? 2.75 : 1.75, endLabel: 'my ' + c + ' ' + fmtN(lastOf(L.v[c]), 0) + '%'}));
+  const bands = L.M.ser.optimistic && L.M.ser.conservative ? [{lo: L.v.conservative, hi: L.v.optimistic, fill: 'var(--my-band)'}] : [];
+  const key = cs.map(c => '<span><i style="background:' + MYCOL[c] + (c === 'base' ? ';height:4px' : '') + '"></i>My ' + c + '</span>').join('') + (bands.length ? '<span><i class="box" style="background:var(--my-band)"></i>My range</span>' : '');
+  return {series: series.reverse(), bands, key};   // base drawn last, on top of the other two
+}
+function myTip(L, i) { return CASES.filter(c => L.M.ser[c] && ok(L.v[c][i])).map(c => '<br>' + swatch(MYCOL[c]) + 'My ' + c + ' <b>' + fmtN(L.v[c][i], 1) + '%</b>').join(''); }
+function myToggle(el, avail) {   // the shared show/hide switch; hidden where there is nothing of mine to show
+  if (!el) return;
+  el.innerHTML = avail ? '<button type="button" class="zp" aria-pressed="' + MY.show + '" title="Show or hide your own projection on Winter so far, Winter outlook and Projections"><i style="background:var(--my-b)"></i>My projection</button>' : '';
+  const b = el.querySelector('button');
+  if (b) b.addEventListener('click', () => { MY.show = !MY.show; lsSet('my-show', MY.show); renderWinter(); renderOutlook(); renderProj(); });
+}
 function pjEditions(region, W) {   // per organisation, its latest edition in the period that covers this winter (drafts included)
   const cut = PJS.since === 'all' ? '' : addDays(LAST, -Math.round(30.44 * +PJS.since)), by = new Map();
   for (const s of PJ.sources) {
-    if (cut && pjPubDay(s.published) < cut) continue;
+    if (s.mine ? !MY.show : cut && pjPubDay(s.published) < cut) continue;   // my own is always shown (when switched on), whatever its date
     const ser = s.series.filter(x => x.region === region && x.points.some(p => p[0] >= W.x0 && p[0] <= W.x1));
     if (!ser.length) continue;
     const key = s.mine ? '\u0000mine' : s.org, cur = by.get(key);
@@ -1059,7 +1098,7 @@ function pjPlot(box, o) {
   s += '<text x="' + (padL - 8) + '" y="' + (padT - 6) + '" text-anchor="end" font-size="11" fill="var(--muted)">%</text>';
   for (let d = o.x0; d <= o.x1; d = addDays(d, 1)) if (d.slice(8) === '01') { const tx = xd(d); s += '<line x1="' + tx.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y1="' + (H - padB) + '" y2="' + (H - padB + 4) + '" stroke="var(--line-strong)"/><text x="' + (tx + 3).toFixed(1) + '" y="' + (H - 8) + '" font-size="11" fill="var(--muted)">' + MON[+d.slice(5, 7) - 1] + (d.slice(5, 7) === '01' ? ' ' + d.slice(2, 4) : '') + '</text>'; }
   const ex = xd(o.eow); s += '<line x1="' + ex.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y1="' + padT + '" y2="' + (H - padB) + '" stroke="var(--line-strong)" stroke-dasharray="3 3"/><text x="' + (ex - 4).toFixed(1) + '" y="' + (padT + 10) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + fmtDM(o.eow) + '</text>';
-  if (o.band) { let a = '', b = ''; o.band.days.forEach((d, i) => { a += (i ? 'L' : 'M') + xd(d).toFixed(1) + ',' + y(o.band.hi[i]).toFixed(1); }); for (let i = o.band.days.length - 1; i >= 0; i--) b += 'L' + xd(o.band.days[i]).toFixed(1) + ',' + y(o.band.lo[i]).toFixed(1); s += '<path d="' + a + b + 'Z" fill="var(--band)"/>'; }
+  for (const B of (o.band ? [o.band] : []).concat(o.bands || [])) { let a = '', b = ''; B.days.forEach((d, i) => { a += (i ? 'L' : 'M') + xd(d).toFixed(1) + ',' + y(B.hi[i]).toFixed(1); }); for (let i = B.days.length - 1; i >= 0; i--) b += 'L' + xd(B.days[i]).toFixed(1) + ',' + y(B.lo[i]).toFixed(1); s += '<path d="' + a + b + 'Z" fill="' + (B.fill || 'var(--band)') + '"/>'; }
   const line = (P, c, w, op) => { const Q = P.filter(p => p[0] >= o.x0 && p[0] <= o.x1); if (Q.length < 2) return ''; return '<path d="' + Q.map((p, i) => (i ? 'L' : 'M') + xd(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join('') + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"' + (op < 1 ? ' opacity="' + op + '"' : '') + '/>'; };
   if (o.actual.length > 1) s += line(o.actual, 'var(--muted)', 3, 1);
   for (const L of o.lines) s += line(L.P, L.c, L.w, L.op);
@@ -1089,6 +1128,8 @@ function renderProj() {
   if (!S || !PJ) return;
   const region = PJS.region, W = pjWinter(LAST), hasA = !!S.series[region];
   const eds = pjEditions(region, W), others = eds.filter(e => !e.s.mine), mine = eds.find(e => e.s.mine), col = pjOrgColours();
+  const M0 = myOf(region); myToggle($('#pj-my'), !!(M0 && M0.last >= W.x0 && M0.first <= W.x1));
+  const M = mine ? M0 : null;
   const shown = c => PJS.show === 'all' || PJS.show === c;
   const rows = [];
   for (const e of eds) for (const x of e.ser) rows.push({e, x, v: pjAt(e.s, x, W.eow), c: e.s.mine ? MYCOL[x.case] : col.get(e.s.org)});
@@ -1105,7 +1146,7 @@ function renderProj() {
     ['Now', ok(aNow) ? fmtN(aNow, 1) + '<small>%</small>' : '–', ok(aNow) ? 'EU, ' + fmtDay(lastA) : ''],
     caseTile('base'), caseTile('optimistic'), caseTile('conservative'),
     ['Gasfill what-if', ok(wiMed) ? fmtN(wiMed, 1) + '<small>% median</small>' : '–', R ? fmtDM(W.eow) + ' · today\'s level with each of the last ' + R.paths.length + ' winters\' changes · range ' + fmtN(R.lo[R.n], 0) + '–' + fmtN(R.hi[R.n], 0) + '%' : 'available from 1 Oct to 31 Mar'],
-  ].map(([l, v, s2]) => '<div class="kpi"><span class="l">' + esc(l) + '</span><span class="v">' + v + '</span><span class="s">' + esc(s2) + '</span></div>').join('');
+  ].concat(M ? [['My projection', fmtN(M.at('base', W.eow), 1) + '<small>% base</small>', fmtDM(W.eow) + ' · optimistic ' + fmtN(M.at('optimistic', W.eow), 1) + '%, conservative ' + fmtN(M.at('conservative', W.eow), 1) + '%' + (base ? ' · ' + fmtS(M.at('base', W.eow) - base.avg, 1) + ' pp vs base average' : '') + ' · made ' + fmtDM(M.s.published)]] : []).map(([l, v, s2]) => '<div class="kpi"><span class="l">' + esc(l) + '</span><span class="v">' + v + '</span><span class="s">' + esc(s2) + '</span></div>').join('');
   // chart
   const actual = []; if (hasA) for (let d = W.x0; d <= (LAST < W.x1 ? LAST : W.x1); d = addDays(d, 1)) { const v = val(region, 'full', d); if (ok(v)) actual.push([d, v]); }
   const lines = [], marks = [], ymax = actual.map(p => p[1]);
@@ -1113,22 +1154,29 @@ function renderProj() {
     if (!shown(r.x.case)) continue;
     const P = pjPts(r.e.s, r.x); P.forEach(p => ymax.push(p[1]));
     const tt = pjOrg(r.e.s) + ' · ' + CASE_NAME[r.x.case] + ': ' + r.x.scenario + ' · published ' + fmtPub(r.e.s.published) + (r.e.s.status === 'draft' ? ' · draft' : '');
-    if (P.length > 1) lines.push({P, c: r.c, w: r.e.s.mine ? 3.5 : r.x.case === 'base' ? 2 : 1.25, op: r.x.case === 'base' || r.e.s.mine ? 1 : 0.6});
+    if (P.length > 1) lines.push({P, c: r.c, w: r.e.s.mine ? (r.x.case === 'base' ? 3 : 2) : r.x.case === 'base' ? 2 : 1.25, op: r.x.case === 'base' || r.e.s.mine ? 1 : 0.6, z: (r.e.s.mine ? 2 : 0) + (r.x.case === 'base' ? 1 : 0)});
     else if (P.length === 1) marks.push({d: P[0][0], v: P[0][1], c: r.c, case: r.x.case, t: tt + ': ' + (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(P[0][1], 1) + '%'});
   }
   marks.sort((a, b) => (a.case === 'base' ? 1 : 0) - (b.case === 'base' ? 1 : 0));
+  lines.sort((a, b) => a.z - b.z);   // my base path on top
   const avgs = CASES.filter(c => shown(c) && ST3[c]).map(c => ({v: ST3[c].avg, c: CASE_COL[c], label: CASE_NAME[c].toLowerCase()}));
   avgs.forEach(a => ymax.push(a.v));
   const band = R ? {days: Array.from({length: R.n + 1}, (_, i) => addDays(R.d, i)), lo: R.lo, hi: R.hi} : null;
   if (band) band.hi.forEach(v => ymax.push(v));
+  let myBand = null;   // my range, between my optimistic and conservative paths
+  if (M && M.ser.optimistic && M.ser.conservative && PJS.show === 'all') {
+    const days = []; for (let d = M.first > W.x0 ? M.first : W.x0; d <= W.x1 && d <= M.last; d = addDays(d, 1)) days.push(d);
+    myBand = {days, lo: days.map(d => M.at('conservative', d)), hi: days.map(d => M.at('optimistic', d)), fill: 'var(--my-band)'};
+    if (days.some((d, i) => !ok(myBand.lo[i]) || !ok(myBand.hi[i]))) myBand = null;
+  }
   const orgsShown = [...new Set(rows.filter(r => !r.e.s.mine && shown(r.x.case)).map(r => r.e.s.org))];
   $('#pj-key').innerHTML = (hasA ? '<span><i style="background:var(--muted);height:4px"></i>Actual</span>' : '') +
     orgsShown.map(o => '<span title="' + esc(o) + '"><i style="background:' + col.get(o) + '"></i>' + esc(pjOrg(PJ.sources.find(s => s.org === o))) + '</span>').join('') +
-    (mine ? CASES.filter(shown).map(c => '<span><i style="background:' + MYCOL[c] + ';height:4px"></i>My ' + c + '</span>').join('') : '') +
+    (mine ? CASES.filter(shown).map(c => '<span><i style="background:' + MYCOL[c] + (c === 'base' ? ';height:4px' : '') + '"></i>My ' + c + '</span>').join('') + (myBand ? '<span><i class="box" style="background:var(--my-band)"></i>My range</span>' : '') : '') +
     avgs.map(a => '<span><i style="background:' + a.c + ';height:4px"></i>' + esc(CASE_NAME[CASES.find(c => CASE_COL[c] === a.c)]) + ' average</span>').join('') +
     (band ? '<span><i class="box" style="background:var(--band)"></i>Gasfill what-if range</span>' : '') +
     '<span class="mut">● base · ▲ optimistic · ▼ conservative</span>';
-  pjPlot($('#pj-chart'), {x0: W.x0, x1: W.x1, eow: W.eow, actual, lines, marks, band, avgs, ymax, H: ($('#pj-chart').clientWidth || 600) < 520 ? 250 : 320, aria: 'EU gas storage projections, winter ' + W.label,
+  pjPlot($('#pj-chart'), {x0: W.x0, x1: W.x1, eow: W.eow, actual, lines, marks, band, bands: myBand ? [myBand] : [], avgs, ymax, H: ($('#pj-chart').clientWidth || 600) < 520 ? 250 : 320, aria: 'EU gas storage projections, winter ' + W.label,
     tip: d => { let h = '<b>' + fmtDay(d) + '</b>'; const a = hasA ? val(region, 'full', d) : null;
       if (ok(a) && d <= LAST) h += '<br>' + swatch('var(--muted)') + 'Actual <b>' + fmtN(a, 1) + '%</b>';
       if (band && d >= band.days[0] && d <= W.eow) { const i = daysBetween(band.days[0], d); h += '<br><span class="mut">Gasfill what-if ' + fmtN(R.med[i], 1) + '% (' + fmtN(R.lo[i], 0) + '–' + fmtN(R.hi[i], 0) + ')</span>'; }
@@ -1446,7 +1494,7 @@ function renderOutlook() {
   $('#ol-title').textContent = winter ? 'Winter outlook' : 'Refill outlook';
   $('#ol-intro').textContent = (winter ? 'Where storage could stand on 31 March ' : 'Where storage could stand by 1 December ') +
     'if, from the chosen day, it changes the way it did on the same days in each past year (scaled to each year\'s capacity). A what-if on past patterns, not a forecast. Pick an earlier day above to see how it compared with what happened.';
-  if (!R) { $('#ol-chart').innerHTML = '<p class="map-msg" style="padding:30px 0">Not enough history for ' + esc(cname(code)) + ' from this day.</p>'; $('#ol-sub').textContent = ''; $('#ol-years').innerHTML = ''; $('#ol-key').innerHTML = ''; }
+  if (!R) { $('#ol-chart').innerHTML = '<p class="map-msg" style="padding:30px 0">Not enough history for ' + esc(cname(code)) + ' from this day.</p>'; $('#ol-sub').textContent = ''; $('#ol-years').innerHTML = ''; $('#ol-key').innerHTML = ''; myToggle($('#ol-my'), false); $('#ol-mine').hidden = true; }
   else {
     const pre = 90, N = pre + R.n + 1, idx = i => i - pre, date = i => addDays(R.d, idx(i));
     const at = (arr, i) => idx(i) >= 0 ? arr[idx(i)] : null;
@@ -1474,8 +1522,12 @@ function renderOutlook() {
       lsSet('ol-sel', OL.sel); renderOutlook();
     }));
     series.push({name: 'Median', vals: Array.from({length: N}, (_, i) => at(R.med, i)), color: 'var(--ink-2)', width: 2, dash: '6 4', endLabel: 'median ' + fmtN(R.med[R.n], 0) + '%'});
-    series.push({name: 'Actual', vals: actual, color: 'var(--ink)', width: 2.5});
     const dates = Array.from({length: N}, (_, i) => date(i));
+    const ML = myLayer(code, dates), L = ML && MY.show ? ML : null, mp = L ? myPlotParts(L) : null;
+    myToggle($('#ol-my'), !!ML);
+    if (mp) series.push(...mp.series);
+    series.push({name: 'Actual', vals: actual, color: 'var(--ink)', width: 2.5});
+    renderMyVsWhatIf(L && winter ? L.M : null, R, code);
     const ticks = dates.map((t, i) => t.slice(8) === '01' ? [i, MON[+t.slice(5, 7) - 1]] : null).filter(Boolean);
     const shades = [], refs = [];
     if (!winter && isTarget(code)) {
@@ -1486,11 +1538,11 @@ function renderOutlook() {
     $('#ol-sub').textContent = cname(code) + ' · from ' + fmtDay(R.d) + ' (' + fmtN(R.f0, 1) + '%) · ' + R.paths.length + ' past ' + (winter ? 'winters' : 'years');
     $('#ol-key').innerHTML = '<span><i style="background:var(--ink);height:4px"></i>Actual</span><span><i class="dash"></i>Median of past years</span><span><i class="box" style="background:var(--band)"></i>Range</span>' +
       '<span><i style="background:var(--line-strong)"></i>What-if, one per past ' + (winter ? 'winter' : 'year') + '</span>' + (ext ? '<span><i style="background:var(--wdr)"></i>Lowest end</span><span><i style="background:var(--inj)"></i>Highest end</span>' : '') +
-      picked.map(q => '<span><i style="background:' + colOf(q.y0) + ';height:3px"></i>What-if like ' + q.label + '</span>').join('') +
+      picked.map(q => '<span><i style="background:' + colOf(q.y0) + ';height:3px"></i>What-if like ' + q.label + '</span>').join('') + (mp ? mp.key : '') +
       (refs.length ? '<span><i class="tgt"></i>90% target</span>' : '');
     $('#ol-note').innerHTML = whatIfNote(code, R, picked[0] || low, winter);
     plot($('#ol-chart'), {
-      n: N, series, band: {lo: dates.map((_, i) => at(R.lo, i)), hi: dates.map((_, i) => at(R.hi, i))}, xTicks: ticks, unit: '%', clamp: [0, 100], padR: R.paths.some(q => q.empty) ? 160 : 122,
+      n: N, series, band: {lo: dates.map((_, i) => at(R.lo, i)), hi: dates.map((_, i) => at(R.hi, i))}, bands: mp ? mp.bands : [], xTicks: ticks, unit: '%', clamp: [0, 100], padR: R.paths.some(q => q.empty) || mp ? 160 : 122,
       vlines: [{i: pre, label: fmtDM(R.d)}], shades, refs, H: ($('#ol-chart').clientWidth || 600) < 520 ? 250 : 320,
       aria: 'Storage outlook for ' + cname(code),
       tip: i => {
@@ -1502,6 +1554,7 @@ function renderOutlook() {
           const rest = R.paths.filter(q => !sel.has(q.y0)).sort((a, b) => b.p[idx(i)] - a.p[idx(i)]);
           if (rest.length) h += '<br><span class="mut">' + rest.map(q => q.label + ' ' + fmtN(q.p[idx(i)], 0)).join(' · ').replace(/((?:[^·]*·){3}[^·]*)·/g, '$1<br>') + '</span>';
         }
+        if (L) h += myTip(L, i);
         return h;
       },
     });
@@ -1539,11 +1592,34 @@ function renderOutlook() {
 }
 $('#dl-ol').addEventListener('click', () => {
   const R = outlook(ST.code, ST.date, OL.n); if (!R) return;
-  const head = ['date', 'actual_pct', 'median_pct', 'min_pct', 'max_pct'].concat(R.paths.map(q => 'like_' + q.label.replace('/', '_')));
+  const M = MY.show ? myOf(R.code) : null, mc = M ? CASES.filter(c => M.ser[c]) : [];
+  const head = ['date', 'actual_pct', 'median_pct', 'min_pct', 'max_pct'].concat(R.paths.map(q => 'like_' + q.label.replace('/', '_')), mc.map(c => 'my_' + c + '_pct'));
   const rows = [head];
-  for (let i = 0; i <= R.n; i++) { const t = addDays(R.d, i); rows.push([t, t <= LAST ? val(R.code, 'full', t) : null, R.med[i], R.lo[i], R.hi[i]].concat(R.paths.map(q => q.p[i]))); }
+  for (let i = 0; i <= R.n; i++) { const t = addDays(R.d, i); rows.push([t, t <= LAST ? val(R.code, 'full', t) : null, R.med[i], R.lo[i], R.hi[i]].concat(R.paths.map(q => q.p[i]), mc.map(c => M.at(c, t)))); }
   saveCSV('outlook-' + R.code + '-from-' + R.d + '.csv', rows);
 });
+
+/* my own three cases against the what-ifs: where each ends, and which past winter's what-if it follows most closely */
+function renderMyVsWhatIf(M, R, code) {
+  const box = $('#ol-mine');
+  if (!M || !R) { box.hidden = true; return; }
+  const end = R.H.end, feb = end.slice(0, 4) + '-02-01', i0 = Math.max(0, daysBetween(R.d, M.first)), w = pjWgv(code, end);
+  const medEnd = R.med[R.n], fi = daysBetween(R.d, feb);
+  const cs = ['optimistic', 'base', 'conservative'].filter(c => M.ser[c]);
+  const rows = cs.map(c => {
+    const vE = M.at(c, end), vF = M.at(c, feb);
+    let best = null;
+    for (const q of R.paths) { let e = 0, k = 0; for (let i = i0; i <= R.n; i++) { const v = M.at(c, addDays(R.d, i)); if (ok(v) && ok(q.p[i])) { e += Math.abs(q.p[i] - v); k++; } } if (k && (!best || e / k < best.gap)) best = {q, gap: e / k}; }
+    return {c, vE, vF, lower: ok(vE) ? R.paths.filter(q => q.p[R.n] < vE).length : null, best};
+  });
+  $('#ol-m-sub').textContent = cname(code) + ' · made ' + fmtDay(M.s.published) + ' · path from ' + fmtDM(M.first) + ' · what-ifs from ' + fmtDay(R.d);
+  $('#ol-mtable thead').innerHTML = '<tr><th>Case</th><th class="num">1 Feb<small>%</small></th><th class="num">' + fmtDM(end) + '<small>%</small></th><th class="num">In storage<small>TWh, ' + fmtDM(end) + '</small></th><th class="num">vs median<small>pp</small></th><th class="num">Past winters<small>ending lower</small></th><th>Closest what-if<small style="display:inline;margin-left:4px">avg gap from ' + fmtDM(addDays(R.d, i0)) + '</small></th></tr>';
+  $('#ol-mtable tbody').innerHTML = rows.map(x => '<tr><td class="nm"><i style="background:' + MYCOL[x.c] + '"></i>My ' + x.c + '</td><td class="num">' + (ok(x.vF) ? fmtN(x.vF, 1) : '–') + '</td><td class="num"><b>' + (ok(x.vE) ? fmtN(x.vE, 1) : '–') + '</b></td>' +
+    '<td class="num">' + (ok(x.vE) && ok(w) ? fmtN(x.vE / 100 * w, 0) : '–') + '</td><td class="num">' + (ok(x.vE) ? fmtS(x.vE - medEnd, 1) : '–') + '</td><td class="num">' + (x.lower === null ? '–' : x.lower + ' of ' + R.paths.length) + '</td>' +
+    '<td>' + (x.best ? 'like ' + x.best.q.label + ' <span class="est">' + fmtN(x.best.gap, 1) + ' pp; ends ' + endTxt(x.best.q) + '</span>' : '–') + '</td></tr>').join('') +
+    '<tr class="agg"><td>What-if median</td><td class="num">' + (fi > 0 && fi <= R.n ? fmtN(R.med[fi], 1) : '–') + '</td><td class="num">' + fmtN(medEnd, 1) + '</td><td class="num">' + (ok(w) ? fmtN(medEnd / 100 * w, 0) : '–') + '</td><td></td><td></td><td class="mut">range ' + fmtN(R.lo[R.n], 1) + '–' + fmtN(R.hi[R.n], 1) + '%</td></tr>';
+  box.hidden = false;
+}
 
 /* the "like 20xx/yy" lines are what-ifs; say so with a worked example */
 function whatIfNote(code, R, q, winter) {
@@ -1623,6 +1699,14 @@ function renderWinter() {
       ['Pace vs normal', paceTxt(r) + (r.nf < 0 && r.nfp < -50 ? '<small>of normal</small>' : '<small>GWh/d</small>'), 'net flow ' + fmtS(r.nf, 0) + ' GWh/d vs ' + fmtS(r.nfp, 0) + ' (5-yr avg)'],
       ['Tracking like', r.close.length ? r.close[0].q.label : '–', r.close.length > 2 ? 'then ' + r.close[1].q.label + ', ' + r.close[2].q.label + (ok(r.gapMed) ? ' · ' + fmtS(r.gapMed, 1) + ' pp vs the median path' : '') : ''],
     ];
+    const M = MY.show ? myOf(r.code) : null, eowY = (Y + 1) + '-03-31';
+    if (M && r.d >= M.first && r.d <= M.last) {   // the actual against my own base path on the chosen day
+      const b = M.at('base', r.d), o = M.at('optimistic', r.d), c = M.at('conservative', r.d);
+      if (ok(b)) tiles.push(['vs my base', fmtS(r.f1 - b, 1) + '<small>pp</small>', 'actual ' + fmtN(r.f1, 1) + '% vs my base ' + fmtN(b, 1) + '% on ' + fmtDM(r.d) + (ok(o) && ok(c) ? (r.f1 > o + 0.05 ? ' · above my optimistic' : r.f1 < c - 0.05 ? ' · below my conservative' : ' · inside my range') : '')]);
+    } else if (M && M.first > r.d && M.first <= eowY) {
+      const e = c => M.at(c, eowY);
+      tiles.push(['My projection, 31 Mar', fmtN(e('base'), 1) + '<small>% base</small>', 'optimistic ' + fmtN(e('optimistic'), 1) + '%, conservative ' + fmtN(e('conservative'), 1) + '% · path starts ' + fmtDM(M.first) + '; the actual is compared with it from then']);
+    }
     if (ok(r.lng) && ok(r.lngp)) tiles.push(['LNG send-out', fmtS((r.lng / r.lngp - 1) * 100, 0) + '<small>% vs normal</small>', fmtN(r.lng, 0) + ' GWh/d vs ' + fmtN(r.lngp, 0) + ' (5-yr avg, same days)' + (ok(r.lngly) ? '; ' + fmtS((r.lng / r.lngly - 1) * 100, 0) + '% vs last year (' + fmtN(r.lngly, 0) + ')' : '')]);
     $('#ws-kpis').innerHTML = tiles.map(([l, v, s2]) => '<div class="kpi"><span class="l">' + esc(l) + '</span><span class="v">' + v + '</span><span class="s">' + esc(s2) + '</span></div>').join('');
   }
@@ -1661,17 +1745,20 @@ function renderWinter() {
     }));
     const dates = Array.from({length: N}, (_, i) => addDays(R.d, i));
     const actual = dates.map(t => t <= r.d ? val(r.code, 'full', t) : null);
+    const ML = myLayer(r.code, dates), L = ML && MY.show ? ML : null, mp = L ? myPlotParts(L) : null;
+    myToggle($('#ws-my'), !!ML);
     const series = R.paths.filter(q => !topSet.has(q)).map(q => ({name: q.label, vals: q.p, color: 'var(--line-strong)', width: 1, noDot: true}));
     for (const q of top) series.push({name: 'Like ' + q.label, vals: q.p, color: tc.get(q.y0), width: 2, endLabel: 'like ' + q.label + ' ' + endTxt(q)});
     series.push({name: 'Median', vals: R.med, color: 'var(--ink-2)', width: 2, dash: '6 4', endLabel: 'median ' + fmtN(R.med[R.n], 0) + '%'});
+    if (mp) series.push(...mp.series);
     series.push({name: 'Actual', vals: actual, color: 'var(--ink)', width: 3});
     const refs = [], shades = [];
     $('#ws-c-sub').textContent = cname(r.code) + ' · outlook started ' + fmtDay(addDays(R.d, 1)) + ' from ' + fmtN(R.f0, 1) + '%, actual to ' + fmtDM(r.d);
     $('#ws-note').innerHTML = whatIfNote(r.code, R, top[0] || r.close[0].q, true);
     $('#ws-key').innerHTML = '<span><i style="background:var(--ink);height:4px"></i>Actual</span><span><i class="dash"></i>Median of past winters</span><span><i class="box" style="background:var(--band)"></i>Range</span>' +
-      top.map(q => '<span><i style="background:' + tc.get(q.y0) + '"></i>' + 'What-if like ' + q.label + (gapOf.get(q.y0) && gapOf.get(q.y0).rank <= 3 ? ' (' + ord(gapOf.get(q.y0).rank) + ' closest)' : '') + '</span>').join('') + '<span><i style="background:var(--line-strong)"></i>Other past winters (what-if)</span>' + (refs.length ? '<span><i class="tgt"></i>National rule</span>' : '');
+      top.map(q => '<span><i style="background:' + tc.get(q.y0) + '"></i>' + 'What-if like ' + q.label + (gapOf.get(q.y0) && gapOf.get(q.y0).rank <= 3 ? ' (' + ord(gapOf.get(q.y0).rank) + ' closest)' : '') + '</span>').join('') + '<span><i style="background:var(--line-strong)"></i>Other past winters (what-if)</span>' + (mp ? mp.key : '') + (refs.length ? '<span><i class="tgt"></i>National rule</span>' : '');
     plot($('#ws-chart'), {
-      n: N, series, band: {lo: R.lo, hi: R.hi}, unit: '%', clamp: [0, 100], padR: R.paths.some(q => q.empty) ? 160 : 126, refs, shades,
+      n: N, series, band: {lo: R.lo, hi: R.hi}, bands: mp ? mp.bands : [], unit: '%', clamp: [0, 100], padR: R.paths.some(q => q.empty) || mp ? 160 : 126, refs, shades,
       vlines: [{i: today, label: 'today'}], H: ($('#ws-chart').clientWidth || 600) < 520 ? 250 : 320,
       xTicks: dates.map((t, i) => t.slice(8) === '01' ? [i, MON[+t.slice(5, 7) - 1]] : null).filter(Boolean),
       aria: 'Winter so far against past winters for ' + cname(r.code),
@@ -1680,10 +1767,11 @@ function renderWinter() {
         if (ok(actual[i])) h += '<br>' + swatch('var(--ink)') + 'Actual <b>' + fmtN(actual[i], 1) + '%</b>';
         h += '<br>' + swatch('var(--ink-2)') + 'Median ' + fmtN(R.med[i], 1) + '% <span class="mut">range ' + fmtN(R.lo[i], 0) + '–' + fmtN(R.hi[i], 0) + '</span>';
         for (const q of top.slice().sort((a, b) => b.p[i] - a.p[i])) h += '<br>' + swatch(tc.get(q.y0)) + 'Like ' + q.label + ' <b>' + fmtN(q.p[i], 1) + '%</b>';
+        if (L) h += myTip(L, i);
         return h;
       },
     });
-  } else { $('#ws-chart').innerHTML = ''; $('#ws-key').innerHTML = ''; $('#ws-c-sub').textContent = ''; $('#ws-years').innerHTML = ''; $('#ws-note').innerHTML = ''; }
+  } else { $('#ws-chart').innerHTML = ''; $('#ws-key').innerHTML = ''; $('#ws-c-sub').textContent = ''; $('#ws-years').innerHTML = ''; $('#ws-note').innerHTML = ''; myToggle($('#ws-my'), false); }
   // milestones ahead, from the chosen day
   const Rn = r && outlook(r.code, r.d, OL.n);
   if (Rn && Rn.H.kind === 'winter') {
@@ -1691,14 +1779,15 @@ function renderWinter() {
     const w = val(r.code, 'wgv', r.d), n7 = mean(t => net(r.code, t), r.d, 7);
     const pace = i => ok(n7) && ok(w) ? Math.max(0, Math.min(100, r.f1 + n7 * i / (w * 10))) : null;
     const lvlAt = i => ({med: Rn.med[i], lo: Rn.lo[i], hi: Rn.hi[i], below: th => Rn.paths.filter(q => q.p[i] < th).length});
+    const Mm = MY.show ? myOf(r.code) : null, myAt = t => { const v = Mm ? Mm.at('base', t) : null; return ok(v) ? '; my base ' + fmtN(v, 0) + '%' : ''; };
     if (at(feb) > 0) {
       const i = at(feb), L1 = lvlAt(i), rule = Y === 2026 && (RULES[r.code] || []).find(m => m.date === feb);
-      cards.push(['On 1 Feb', fmtN(L1.med, 0) + '<small>% median</small>', 'range ' + fmtN(L1.lo, 0) + '–' + fmtN(L1.hi, 0) + '%; at this week\'s pace ' + fmtN(pace(i), 0) + '%' +
+      cards.push(['On 1 Feb', fmtN(L1.med, 0) + '<small>% median</small>', 'range ' + fmtN(L1.lo, 0) + '–' + fmtN(L1.hi, 0) + '%; at this week\'s pace ' + fmtN(pace(i), 0) + '%' + myAt(feb) +
         (rule ? '. ' + rule.label + ': ' + (L1.below(rule.min) ? 'missed in ' + L1.below(rule.min) + ' of ' + Rn.paths.length + ' past winters' : 'met in all past winters') : '')]);
     }
     { const i = at(mar), L2 = lvlAt(i), m5 = []; for (let k = 0; k < 5; k++) { const v = val(r.code, 'full', (Y - k) + '-03-31'); if (ok(v)) m5.push(v); }
       const lo5 = m5.length ? Math.min(...m5) : null, hi5 = m5.length ? Math.max(...m5) : null;
-      cards.push(['On 31 Mar', fmtN(L2.med, 0) + '<small>% median</small>', 'range ' + fmtN(L2.lo, 0) + '–' + fmtN(L2.hi, 0) + '%' + (ok(lo5) ? '; 5-yr range ' + fmtN(lo5, 0) + '–' + fmtN(hi5, 0) + '%' + (L2.med < lo5 ? ', median below it' : L2.med > hi5 ? ', median above it' : '') : '')]); }
+      cards.push(['On 31 Mar', fmtN(L2.med, 0) + '<small>% median</small>', 'range ' + fmtN(L2.lo, 0) + '–' + fmtN(L2.hi, 0) + '%' + myAt(mar) + (ok(lo5) ? '; 5-yr range ' + fmtN(lo5, 0) + '–' + fmtN(hi5, 0) + '%' + (L2.med < lo5 ? ', median below it' : L2.med > hi5 ? ', median above it' : '') : '')]); }
     { const cross = Rn.paths.map(q => { const k = q.p.findIndex(v => v < 30); return k > 0 ? addDays(Rn.d, k) : null; }), hit = cross.filter(Boolean).sort();
       cards.push(['Below 30%', r.f1 < 30 ? 'already' : hit.length ? fmtDM(hit[Math.floor((hit.length - 1) / 2)]) : 'not by 31 Mar', r.f1 < 30 ? 'below 30% now' : hit.length ? 'in ' + hit.length + ' of ' + Rn.paths.length + ' past winters; earliest ' + fmtDM(hit[0]) : 'in none of ' + Rn.paths.length + ' past winters']); }
     { const em = Rn.paths.filter(q => q.empty).sort((a, b) => a.empty < b.empty ? -1 : 1);
@@ -2303,8 +2392,8 @@ async function boot() {
   ['#snap', '#ins-panel', '#tbl', '#winter', '#outlook', '#season', '#flows', '#hist'].forEach(id => { $(id).hidden = false; });
   if (TM) $('#terms').hidden = false;
   if (DM) $('#dem').hidden = false;
-  if (pj.status === 'fulfilled' && pj.value.sources && pj.value.sources.length) { PJ = pj.value; $('#proj').hidden = false; initProj(); }
   else document.querySelectorAll('#s-metric [data-v="demE"], #h-metric [data-v="demE"]').forEach(b => b.remove());
+  if (pj.status === 'fulfilled' && pj.value.sources && pj.value.sources.length) { PJ = pj.value; $('#proj').hidden = false; initProj(); }
   if (!DM && ST.sKey === 'demE') ST.sKey = 'full';
   if (!DM && ST.hKey === 'demE') ST.hKey = 'full';
   $('#gen-note').textContent = 'Data file built ' + (S.meta.generated || '?') + ' from ' + S.meta.source + '; history fetched from ' + S.start + ' so every day since ' + FIRST + ' has five earlier years to compare with.';
