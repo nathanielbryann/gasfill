@@ -377,15 +377,15 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   </section>
 
   <section class="panel" id="rate" hidden>
-    <div class="chart-head"><h2>Daily change by calendar day <span class="sub" id="rt-sub"></span></h2></div>
-    <p class="sub-p" id="rt-intro">How fast storage rises or falls on each calendar day: the average over past winters, with this winter on top. The shaded days are the Christmas and New Year holidays (22 Dec–6 Jan); the table compares them with the three weeks before (1–21 Dec) and after (7–27 Jan).</p>
+    <div class="chart-head"><h2>Daily net withdrawal by calendar day <span class="sub" id="rt-sub"></span></h2></div>
+    <p class="sub-p" id="rt-intro">How much gas leaves storage on each calendar day (withdrawal minus injection, so higher = falling faster): the average over past winters, with this winter on top. The shaded days are the Christmas and New Year holidays (22 Dec–6 Jan); the table compares them with the three weeks before (1–21 Dec) and after (7–27 Jan).</p>
     <div class="ctrl" style="margin-top:10px"><span class="lbl">Country</span><div class="chips" id="rt-chips"></div></div>
     <div class="kpis" id="rt-kpis"></div>
     <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
       <span class="lbl">Show</span><div class="chips" id="rt-show"></div>
     </div>
     <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
-      <div class="seg seg-sm" id="rt-range" role="group" aria-label="Days shown"><button type="button" data-v="hol">Dec–Jan</button><button type="button" data-v="win">Oct–Mar</button></div>
+      <div class="seg seg-sm" id="rt-range" role="group" aria-label="Days shown"><button type="button" data-v="hol">15 Dec–31 Jan</button><button type="button" data-v="win">Oct–Mar</button></div>
       <div class="seg seg-sm" id="rt-smooth" role="group" aria-label="Smoothing"><button type="button" data-v="1">Daily</button><button type="button" data-v="7">7-day average</button></div>
       <div class="seg seg-sm" id="rt-unit" role="group" aria-label="Unit"><button type="button" data-v="gwh">GWh/d</button><button type="button" data-v="pp">% of capacity per day</button></div>
     </div>
@@ -394,7 +394,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <div class="foot"><button class="btn sm" type="button" id="png-rt">Save PNG</button><button class="btn sm" type="button" id="dl-rt">Download CSV</button><span id="rt-foot"></span></div>
     <h3 class="ph-h3">Holidays against the weeks around them <span id="rt-t-sub"></span></h3>
     <div class="tbl-scroll"><table id="rt-table"><thead></thead><tbody></tbody></table></div>
-    <p class="map-note" style="margin:8px 0 0;max-width:none">Daily change = injection minus withdrawal as reported to AGSI+ (negative = storage falling). Weather moves these numbers most, so a single winter can go either way (the very mild New Year of 2022/23 even saw net injection); averages over several winters damp that. Each date falls on a different weekday every year, and weekends usually draw less, so the 3-year line is noisier than the longer ones. The table always uses daily values, whatever the smoothing chosen for the chart.</p>
+    <p class="map-note" style="margin:8px 0 0;max-width:none">Net withdrawal = withdrawal minus injection as reported to AGSI+ (positive = storage falling, negative = storage rising). Weather moves these numbers most, so a single winter can go either way (the very mild New Year of 2022/23 even saw net injection); averages over several winters damp that. Each date falls on a different weekday every year, and weekends usually draw less, so the 3-year line is noisier than the longer ones. The table always uses daily values, whatever the smoothing chosen for the chart.</p>
   </section>
 
   <section class="panel" id="terms" hidden>
@@ -449,7 +449,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
       <li><b>Winter outlook:</b> starts from the chosen day's fill level and adds, day by day, the change in storage of the same calendar days in each past year (gas in storage change divided by that year's working gas volume, so capacity changes don't distort it), kept between 0% and 100%. Each past year gives one path; the chart shows them all, their median and range. From April to September it becomes a refill outlook to 1 December. It is a what-if on past patterns, not a forecast: it doesn't know this winter's weather, prices or LNG supply, and a nearly empty store can't withdraw as fast as a full one.</li>
       <li><b>Injection &amp; withdrawal:</b> injection and withdrawal are AGSI+ daily flows (GWh/d); net flow is injection minus withdrawal. <i>Days left at this pace</i> divides gas in storage (or the gap to 30% or 90%) by the last 7 days' average net flow, so it assumes that pace holds. <i>Cumulative since the season started</i> is the change in gas in storage since the end of 30 September (withdrawal season) or 31 March (injection season), in TWh. A season starts on the first day of a 14-day run in which the centred 7-day average net flow keeps the same sign, searched from the winter low (injection) or the autumn peak (withdrawal), so a short mild spell mid-winter doesn't count. Season totals add up daily injection (April–September) or withdrawal (October–March), so they are gross flows.</li>
       <li><b>Winter so far:</b> compares the change in gas in storage since the chosen start (end of 30 September, end of 31 October, or the day before the country's withdrawal season began) with the same calendar days in each past winter since 2016, as a share of each year's capacity; rank 1 is the biggest drop. <i>Pace vs normal</i> compares the average net flow over those days with the five previous winters. <i>Tracking like</i> starts the winter outlook from the chosen start and names the past winters whose paths stayed closest to what actually happened (smallest average gap). <i>Milestones</i> come from the outlook run from the chosen day, plus a straight-line projection at the last 7 days' pace. Germany's 30% on 1 February is the national rule for winter 2026/27 (Gasspeicherfüllstandsverordnung, in force until 31 March 2027).</li>
-      <li><b>Daily change by calendar day:</b> the net daily change (injection minus withdrawal, AGSI+) on each calendar day from 1 Oct to 31 Mar, averaged over the last 3 and 5 complete winters and over all winters since 2016/17 (29 Feb left out); the winter of the chosen day is drawn up to that day. In GWh/d or as % of the working gas volume per day; optionally a 7-day centred average. The holiday comparison uses daily values: the mean over 22 Dec–6 Jan against the mean of 1–21 Dec and 7–27 Jan, so the usual speed-up from December to January does not count as a holiday effect. For the averages, each window is first averaged per winter.</li>
+      <li><b>Daily net withdrawal by calendar day:</b> withdrawal minus injection (AGSI+; positive = storage falling) on each calendar day from 1 Oct to 31 Mar, averaged over the last 3 and 5 complete winters and over all winters since 2016/17 (29 Feb left out); the winter of the chosen day is drawn up to that day. In GWh/d or as % of the working gas volume per day; optionally a 7-day centred average. The holiday comparison uses daily values: the mean over 22 Dec–6 Jan against the mean of 1–21 Dec and 7–27 Jan, so the usual speed-up from December to January does not count as a holiday effect. For the averages, each window is first averaged per winter.</li>
       <li><b>My projection:</b> your own daily EU fill path in three cases (base, optimistic, conservative), kept in <code>data/my_projection.csv</code> and imported with <code>scripts/import_my_projection.py</code>, which checks that every value is 0–100% and that optimistic ≥ base ≥ conservative. Only the latest version is shown (earlier ones stay in the git history). It is drawn on Winter so far, Winter outlook and Projections and can be hidden with the <i>My projection</i> switch in any of them; it is never part of the case averages. In the Winter outlook table, <i>closest what-if</i> is the past winter whose what-if path has the smallest average gap to your path over the days both cover.</li>
       <li><b>Projections:</b> values from other organisations' reports, added via chat with Claude and kept in <code>data/projections.json</code> with the publication date, the scenario, where in the report each value was read (text, table or chart) and whether it is still a draft. Values given in bcm are converted with the source's own storage capacity when it states one (otherwise 10.55 TWh per bcm and the AGSI+ working gas volume); TWh with the AGSI+ working gas volume. Every scenario is filed as base, optimistic (lower demand or more supply than the base case) or conservative (higher demand, less supply or disruption), following the source's own assumptions. Each case's average and median take one value per organisation (the mean of its scenarios in that case) from its latest edition in the selected period; drafts are included and marked in the table. <i>Gasfill what-if</i> is the winter outlook above: today's level plus each past winter's day-by-day changes. Paywalled projections are shown as reported in the press and marked as such.</li>
       <li><b>Demand:</b> <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table" target="_blank" rel="noopener">Eurostat nrg_cb_gasm</a>, monthly inland consumption of natural gas (code IC_CAL_MG, TJ on a gross calorific value basis, shown in TWh), published about two to three months late; recent months are often provisional. <i>Share of a year's demand</i> is gas in storage divided by demand in the 12 complete months before that day (or the latest 12 Eurostat has). The <i>AGSI reference</i> version uses the yearly consumption figure that AGSI+ itself publishes for each country (the basis of the EU rule's alternative target of 35% of annual consumption); it is a reported reference, not measured demand. <i>Weeks of winter demand</i> divides gas in storage by the average daily demand of the latest Dec–Feb before that day; it is not how long storage lasts, because production, pipeline imports and LNG keep flowing. <i>Storage's share of winter demand</i> is a month's net withdrawal (AGSI+) divided by that month's demand.</li>
@@ -2104,8 +2104,9 @@ const RT_WTXT = {pre: '1–21 Dec', hol: '22 Dec–6 Jan', post: '7–27 Jan'};
 const RT_MD = (() => { const a = []; for (let d = '2025-10-01'; d <= '2026-03-31'; d = addDays(d, 1)) a.push(d.slice(5)); return a; })();   // 1 Oct to 31 Mar, no 29 Feb
 const rtDate = (Y, md) => (+md.slice(0, 2) >= 10 ? Y : Y + 1) + '-' + md;
 const wLabel = Y => Y + '/' + String(Y + 1).slice(2);
-function rtUnit(code, d, v) { if (!ok(v)) return null; if (RT.unit !== 'pp') return v; const w = val(code, 'wgv', d); return ok(w) && w > 0 ? v / (w * 10) : null; }
-const rtRaw = (code, d) => rtUnit(code, d, net(code, d));                                  // GWh/d, or pp of capacity per day
+function rtUnit(code, d, v) { if (!ok(v)) return null; v = -v;   // net withdrawal: positive when storage falls
+  if (RT.unit !== 'pp') return v; const w = val(code, 'wgv', d); return ok(w) && w > 0 ? v / (w * 10) : null; }
+const rtRaw = (code, d) => rtUnit(code, d, net(code, d));                                  // net withdrawal, GWh/d or pp of capacity per day
 const rtVal = (code, d) => rtUnit(code, d, RT.smooth === '7' ? c7(code, d) : net(code, d));
 const rtFmt = (v, sign) => !ok(v) ? '–' : RT.unit === 'pp' ? (sign ? fmtS(v, 2) : fmtN(v, 2)) : (sign ? fmtS(v, 0) : fmtN(v, 0));
 const rtU = () => RT.unit === 'pp' ? 'pp/d' : 'GWh/d';
@@ -2125,8 +2126,8 @@ function rtWin(code, Y, w, upto) {   // mean daily change over a window of winte
 }
 function rtEffect(pre, hol, post) {   // holiday drawdown against the mean of the weeks before and after
   if (!ok(pre) || !ok(hol) || !ok(post)) return null;
-  const around = (pre + post) / 2; if (around >= 0) return null;
-  return {around, pct: (hol / around - 1) * 100, rose: hol > 0};
+  const around = (pre + post) / 2; if (around <= 0) return null;
+  return {around, pct: (hol / around - 1) * 100, rose: hol < 0};
 }
 const rtEffTxt = e => !e ? '–' : e.rose ? 'storage rose' : Math.abs(e.pct) < 0.5 ? 'same pace' : fmtN(Math.abs(e.pct), 0) + '% ' + (e.pct < 0 ? 'slower' : 'faster');
 function rtStats(code) {
@@ -2162,17 +2163,17 @@ function renderRate() {
   const tiles = [];
   for (const k of ['3', '5', 'all']) { const g = G[k]; if (!g) continue;
     tiles.push([g.label + ', holidays', !g.e ? '–' : g.e.rose ? '+<small> net injection</small>' : fmtN(Math.abs(g.e.pct), 0) + '<small>% ' + (g.e.pct < 0 ? 'slower' : 'faster') + '</small>',
-      RT_WTXT.hol + ' ' + rtFmt(g.hol, true) + ' ' + rtU() + ' vs ' + rtFmt(g.e ? g.e.around : null, true) + ' in the weeks around · ' + span(g.ys)]); }
+      RT_WTXT.hol + ' ' + rtFmt(g.hol) + ' ' + rtU() + ' vs ' + rtFmt(g.e ? g.e.around : null) + ' withdrawn in the weeks around · ' + span(g.ys)]); }
   if (X.per.length) { const sl = X.per.filter(r => r.e && (r.e.rose || r.e.pct < 0)), fa = X.per.filter(r => r.e && !r.e.rose && r.e.pct >= 0);
     tiles.push(['Slower over the holidays', sl.length + '<small> of ' + X.per.filter(r => r.e).length + ' winters</small>', fa.length ? 'not in ' + fa.map(r => wLabel(r.Y)).join(', ') : 'in every past winter']); }
   { const n = X.now, g = G['3'] || G.all;
-    if (n.e) tiles.push([wLabel(X.Yr) + ', holidays', n.e.rose ? '+<small> net injection</small>' : fmtN(Math.abs(n.e.pct), 0) + '<small>% ' + (n.e.pct < 0 ? 'slower' : 'faster') + '</small>', RT_WTXT.hol + ' ' + rtFmt(n.hol.v, true) + ' vs ' + rtFmt(n.e.around, true) + ' ' + rtU() + ' around']);
+    if (n.e) tiles.push([wLabel(X.Yr) + ', holidays', n.e.rose ? '+<small> net injection</small>' : fmtN(Math.abs(n.e.pct), 0) + '<small>% ' + (n.e.pct < 0 ? 'slower' : 'faster') + '</small>', RT_WTXT.hol + ' ' + rtFmt(n.hol.v) + ' vs ' + rtFmt(n.e.around) + ' ' + rtU() + ' around']);
     else { const w = n.hol.k ? 'hol' : 'pre', c = n[w];
-      if (c.k) tiles.push([wLabel(X.Yr) + ', ' + RT_WTXT[w], rtFmt(c.v, true) + '<small>' + rtU() + '</small>', (c.k < c.n ? 'so far, ' + c.k + ' of ' + c.n + ' days' : 'all ' + c.n + ' days') + (g && ok(g[w]) ? ' · ' + g.label.toLowerCase() + ' ' + rtFmt(g[w], true) : '')]);
+      if (c.k) tiles.push([wLabel(X.Yr) + ', ' + RT_WTXT[w], rtFmt(c.v) + '<small>' + rtU() + '</small>', (c.k < c.n ? 'so far, ' + c.k + ' of ' + c.n + ' days' : 'all ' + c.n + ' days') + (g && ok(g[w]) ? ' · ' + g.label.toLowerCase() + ' ' + rtFmt(g[w]) : '')]);
       else tiles.push([wLabel(X.Yr), '–', 'the comparison starts on 1 Dec']); } }
   $('#rt-kpis').innerHTML = tiles.map(([l, v, s2]) => '<div class="kpi"><span class="l">' + esc(l) + '</span><span class="v">' + v + '</span><span class="s">' + esc(s2) + '</span></div>').join('');
   // chart
-  const MD = RT.range === 'hol' ? RT_MD.slice(RT_MD.indexOf('12-01'), RT_MD.indexOf('01-31') + 1) : RT_MD, N = MD.length;
+  const MD = RT.range === 'hol' ? RT_MD.slice(RT_MD.indexOf('12-15'), RT_MD.indexOf('01-31') + 1) : RT_MD, N = MD.length;
   const avgLine = ys => MD.map(md => { let sm = 0, k = 0; for (const Y of ys) { const v = rtVal(code, rtDate(Y, md)); if (ok(v)) { sm += v; k++; } } return k ? sm / k : null; });
   const series = [], lines = {};
   if (on.has('each')) for (const Y of X.past) series.push({name: wLabel(Y), vals: MD.map(md => rtVal(code, rtDate(Y, md))), color: 'var(--line-strong)', width: 1, noDot: true});
@@ -2187,32 +2188,32 @@ function renderRate() {
     H: ($('#rt-chart').clientWidth || 600) < 520 ? 250 : 320, aria: 'Daily storage change by calendar day for ' + cname(code),
     tip: i => {
       let h = '<b>' + fmtDM(ref(MD[i])) + '</b>' + (i >= a && i <= b ? ' <span class="mut">holidays</span>' : '');
-      for (const q of series.slice().reverse()) if (q.endLabel && ok(q.vals[i])) h += '<br>' + swatch(q.color) + esc(q.name) + ' <b>' + rtFmt(q.vals[i], true) + '</b>';
+      for (const q of series.slice().reverse()) if (q.endLabel && ok(q.vals[i])) h += '<br>' + swatch(q.color) + esc(q.name) + ' <b>' + rtFmt(q.vals[i]) + '</b>';
       return h + ' <span class="mut">' + rtU() + '</span>';
     },
   });
   $('#rt-foot').textContent = (RT.smooth === '7' ? '7-day centred average of each day; ' : 'Daily values; ') + 'averages take each calendar day over the winters named (29 Feb left out).';
   // table
-  $('#rt-t-sub').textContent = rtU() + ', average per day · negative = storage falling';
+  $('#rt-t-sub').textContent = 'net withdrawal, ' + rtU() + ', average per day · negative = storage rose';
   $('#rt-table thead').innerHTML = '<tr><th>Winter</th><th class="num">Before<small>' + RT_WTXT.pre + '</small></th><th class="num">Holidays<small>' + RT_WTXT.hol + '</small></th><th class="num">After<small>' + RT_WTXT.post + '</small></th><th class="num">Around<small>mean of before and after</small></th><th class="num">Holiday drawdown<small>vs around</small></th></tr>';
-  const cell = c => c.k ? rtFmt(c.v, true) + (c.k < c.n ? ' <span class="est">' + c.k + '/' + c.n + ' d</span>' : '') : '–';
+  const cell = c => c.k ? rtFmt(c.v) + (c.k < c.n ? ' <span class="est">' + c.k + '/' + c.n + ' d</span>' : '') : '–';
   const n = X.now;
-  let body = '<tr class="sel"><td>' + wLabel(X.Yr) + (winterOf(ST.date) === X.Yr ? ' <span class="est">to ' + fmtDM(ST.date) + '</span>' : '') + '</td><td class="num">' + cell(n.pre) + '</td><td class="num">' + cell(n.hol) + '</td><td class="num">' + cell(n.post) + '</td><td class="num">' + (n.e ? rtFmt(n.e.around, true) : '–') + '</td><td class="num">' + rtEffTxt(n.e) + '</td></tr>';
-  body += X.per.slice().reverse().map(r => '<tr><td>' + wLabel(r.Y) + '</td><td class="num">' + rtFmt(r.pre, true) + '</td><td class="num">' + rtFmt(r.hol, true) + '</td><td class="num">' + rtFmt(r.post, true) + '</td><td class="num">' + (r.e ? rtFmt(r.e.around, true) : '–') + '</td><td class="num"><b>' + rtEffTxt(r.e) + '</b></td></tr>').join('');
+  let body = '<tr class="sel"><td>' + wLabel(X.Yr) + (winterOf(ST.date) === X.Yr ? ' <span class="est">to ' + fmtDM(ST.date) + '</span>' : '') + '</td><td class="num">' + cell(n.pre) + '</td><td class="num">' + cell(n.hol) + '</td><td class="num">' + cell(n.post) + '</td><td class="num">' + (n.e ? rtFmt(n.e.around) : '–') + '</td><td class="num">' + rtEffTxt(n.e) + '</td></tr>';
+  body += X.per.slice().reverse().map(r => '<tr><td>' + wLabel(r.Y) + '</td><td class="num">' + rtFmt(r.pre) + '</td><td class="num">' + rtFmt(r.hol) + '</td><td class="num">' + rtFmt(r.post) + '</td><td class="num">' + (r.e ? rtFmt(r.e.around) : '–') + '</td><td class="num"><b>' + rtEffTxt(r.e) + '</b></td></tr>').join('');
   for (const k of ['3', '5', 'all']) { const g = G[k]; if (!g) continue;
-    body += '<tr class="agg"><td>' + g.label + ' <span class="est">' + span(g.ys) + '</span></td><td class="num">' + rtFmt(g.pre, true) + '</td><td class="num">' + rtFmt(g.hol, true) + '</td><td class="num">' + rtFmt(g.post, true) + '</td><td class="num">' + (g.e ? rtFmt(g.e.around, true) : '–') + '</td><td class="num">' + rtEffTxt(g.e) + '</td></tr>'; }
+    body += '<tr class="agg"><td>' + g.label + ' <span class="est">' + span(g.ys) + '</span></td><td class="num">' + rtFmt(g.pre) + '</td><td class="num">' + rtFmt(g.hol) + '</td><td class="num">' + rtFmt(g.post) + '</td><td class="num">' + (g.e ? rtFmt(g.e.around) : '–') + '</td><td class="num">' + rtEffTxt(g.e) + '</td></tr>'; }
   $('#rt-table tbody').innerHTML = body;
 }
 function initRate() {
   const seg = (k, store) => segInit('#rt-' + k, String(RT[k]), v => { RT[k] = v; lsSet('rt-' + k, v); renderRate(); });
   seg('range'); seg('smooth'); seg('unit');
   $('#png-rt').addEventListener('click', () => savePNG({
-    name: 'daily-change-' + ST.code + '-' + RT.range, title: 'Daily storage change by calendar day · ' + cname(ST.code), sub: $('#rt-sub').textContent.replace(/^[^·]*· /, '') + ' · ' + rtU(),
-    blocks: [{el: $('#rt-chart'), keyEl: $('#rt-key')}], foot: srcLine('. Net change = injection minus withdrawal; shaded: 22 Dec–6 Jan'),
+    name: 'daily-change-' + ST.code + '-' + RT.range, title: 'Daily net withdrawal by calendar day · ' + cname(ST.code), sub: $('#rt-sub').textContent.replace(/^[^·]*· /, '') + ' · ' + rtU(),
+    blocks: [{el: $('#rt-chart'), keyEl: $('#rt-key')}], foot: srcLine('. Net withdrawal = withdrawal minus injection (positive = storage falling); shaded: 22 Dec–6 Jan'),
   }));
   $('#dl-rt').addEventListener('click', () => {
     const code = ST.code, X = rtStats(code), G = X.groups, ks = ['3', '5', 'all'].filter(k => G[k]);
-    const head = ['day'].concat(ks.map(k => 'avg_' + (k === 'all' ? 'all' : k + 'y') + '_' + (RT.unit === 'pp' ? 'pp_d' : 'gwh_d')), ['winter_' + wLabel(X.Yr).replace('/', '_')], X.past.map(Y => 'winter_' + wLabel(Y).replace('/', '_')));
+    const head = ['day'].concat(ks.map(k => 'withdrawal_avg_' + (k === 'all' ? 'all' : k + 'y') + '_' + (RT.unit === 'pp' ? 'pp_d' : 'gwh_d')), ['winter_' + wLabel(X.Yr).replace('/', '_')], X.past.map(Y => 'winter_' + wLabel(Y).replace('/', '_')));
     const out = [head];
     for (const md of RT_MD) {
       const avg = ys => { let sm = 0, k = 0; for (const Y of ys) { const v = rtVal(code, rtDate(Y, md)); if (ok(v)) { sm += v; k++; } } return k ? sm / k : null; };
