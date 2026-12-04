@@ -1,0 +1,472 @@
+{
+ "meta": {
+  "about": "Gas storage projections from other organisations, added via chat with Claude. One entry per publication (edition); each has one or more series (a scenario for a region) as a single end-of-winter point or a path of dated points.",
+  "bcm_twh": 10.55,
+  "units": {
+   "%": "percent of working gas volume",
+   "bcm": "billion cubic metres in storage (converted with the source's own capacity if given, else bcm_twh and AGSI working gas volume)",
+   "TWh": "energy in storage (converted with AGSI working gas volume)"
+  },
+  "updated": "2026-12-04"
+ },
+ "sources": [
+  {
+   "id": "fed-feds-2026-11-20",
+   "org": "Federal Reserve Board",
+   "short": "Fed (FEDS Notes)",
+   "title": "Europe's Natural Gas Outlook for the Upcoming Winter 2026/2027 (FEDS Notes, J. Fleck)",
+   "url": "https://www.federalreserve.gov/econres/notes/feds-notes/europes-natural-gas-outlook-for-the-upcoming-winter-2026-2027-20261120.html",
+   "published": "2026-11-20",
+   "access": "public",
+   "status": "draft",
+   "added": "2026-12-04",
+   "capacity_bcm": 107,
+   "note": "End-of-month stocks from the accessible data of Figure 5; % uses the note's own capacity of about 107 bcm (GIE working gas volume). Baseline: supply as a year earlier, demand = 2022/23–2025/26 average. Harsh winter: each month's maximum demand of those winters. Import scarcity: LNG one-third below a year earlier.",
+   "series": [
+    {
+     "region": "EU",
+     "scenario": "Baseline",
+     "base": true,
+     "unit": "bcm",
+     "read": "table",
+     "where": "Figure 5, accessible data",
+     "points": [
+      [
+       "2026-10-31",
+       83.93
+      ],
+      [
+       "2026-11-30",
+       77.55
+      ],
+      [
+       "2026-12-31",
+       64.12
+      ],
+      [
+       "2027-01-31",
+       46.21
+      ],
+      [
+       "2027-02-28",
+       35.3
+      ],
+      [
+       "2027-03-31",
+       32.24
+      ],
+      [
+       "2027-04-30",
+       36.13
+      ],
+      [
+       "2027-05-31",
+       44.64
+      ],
+      [
+       "2027-06-30",
+       53.88
+      ]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Harsh winter",
+     "base": false,
+     "unit": "bcm",
+     "read": "table",
+     "where": "Figure 5, accessible data",
+     "points": [
+      [
+       "2026-10-31",
+       80.83
+      ],
+      [
+       "2026-11-30",
+       71.86
+      ],
+      [
+       "2026-12-31",
+       57.09
+      ],
+      [
+       "2027-01-31",
+       34.36
+      ],
+      [
+       "2027-02-28",
+       20.05
+      ],
+      [
+       "2027-03-31",
+       15.56
+      ],
+      [
+       "2027-04-30",
+       17.4
+      ],
+      [
+       "2027-05-31",
+       25.45
+      ],
+      [
+       "2027-06-30",
+       34.11
+      ]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Import scarcity",
+     "base": false,
+     "unit": "bcm",
+     "read": "table",
+     "where": "Figure 5, accessible data",
+     "points": [
+      [
+       "2026-10-31",
+       79.57
+      ],
+      [
+       "2026-11-30",
+       69.38
+      ],
+      [
+       "2026-12-31",
+       51.68
+      ],
+      [
+       "2027-01-31",
+       29.56
+      ],
+      [
+       "2027-02-28",
+       14.53
+      ],
+      [
+       "2027-03-31",
+       6.67
+      ],
+      [
+       "2027-04-30",
+       6.45
+      ],
+      [
+       "2027-05-31",
+       10.99
+      ],
+      [
+       "2027-06-30",
+       16.67
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oies-insight186-2026-11",
+   "org": "Oxford Institute for Energy Studies",
+   "short": "OIES",
+   "title": "Gas Market Winter Outlook 2026-27 (OIES Insight 186)",
+   "url": "https://www.oxfordenergy.org/wpcms/wp-content/uploads/2026/11/Insight-186-Gas-Market-Winter-Outlook-2026-27.pdf",
+   "published": "2026-11",
+   "access": "public",
+   "status": "draft",
+   "added": "2026-12-04",
+   "capacity_bcm": 105.8,
+   "note": "EU-27 stocks on 1 April 2027 in bcm, read from the labels of Figure 20. No day of publication given (text dated about 20–22 Nov). % uses 105.8 bcm, calibrated so the paper's 29.5 bcm on 1 Apr 2026 equals AGSI's 27.9% that day. Paper's 'most likely' outcome: 5–10 bcm below 1 Apr 2026.",
+   "series": [
+    {
+     "region": "EU",
+     "scenario": "Base case",
+     "base": true,
+     "unit": "bcm",
+     "read": "chart",
+     "where": "Figure 20 labels; text: middle range 21–24 bcm",
+     "points": [
+      [
+       "2027-04-01",
+       23
+      ]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Low demand, high supply, LNG-favoured",
+     "base": false,
+     "unit": "bcm",
+     "read": "chart",
+     "where": "Figure 20 labels",
+     "points": [
+      [
+       "2027-04-01",
+       33
+      ]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Low demand, high supply, 50/50",
+     "base": false,
+     "unit": "bcm",
+     "read": "chart",
+     "where": "Figure 20 labels",
+     "points": [
+      [
+       "2027-04-01",
+       21
+      ]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "High demand, low supply, LNG-favoured",
+     "base": false,
+     "unit": "bcm",
+     "read": "chart",
+     "where": "Figure 20 labels",
+     "points": [
+      [
+       "2027-04-01",
+       24
+      ]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "High demand, low supply, 50/50",
+     "base": false,
+     "unit": "bcm",
+     "read": "chart",
+     "where": "Figure 20 labels; text: 'as low as 11 Bcm'",
+     "points": [
+      [
+       "2027-04-01",
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iea-ggsr-2026-11-03",
+   "org": "IEA",
+   "short": "IEA",
+   "title": "Global Gas Security Review 2026 (incl. Gas Market Report Q4-2026)",
+   "url": "https://www.iea.org/reports/global-gas-security-review-2026/executive-summary",
+   "published": "2026-11-03",
+   "access": "public",
+   "status": "draft",
+   "added": "2026-12-04",
+   "note": "Only one end-of-winter figure is stated in the text: storage 'could drop below 10% of working capacity' by end-March 2027 with colder weather and continued Hormuz disruption. The report's other cases (a chart, reportedly 33/25/15/7%) were not verified.",
+   "series": [
+    {
+     "region": "EU",
+     "scenario": "Cold weather + continued Hormuz disruption",
+     "base": false,
+     "unit": "%",
+     "qual": "<",
+     "read": "text",
+     "where": "Executive summary",
+     "points": [
+      [
+       "2027-03-31",
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "entsog-wso-2026-10-08",
+   "org": "ENTSOG",
+   "short": "ENTSOG",
+   "title": "Winter Supply Outlook 2026/27 (with Summer 2027 overview)",
+   "url": "https://www.entsog.eu/outlooks-reviews#winter-outlooks-and-reviews",
+   "published": "2026-10-08",
+   "access": "public",
+   "status": "draft",
+   "added": "2026-12-04",
+   "via": [
+    {
+     "name": "Euronews, 8 Oct 2026",
+     "url": "https://www.euronews.com/2026/10/08/eu-faces-gas-shortfall-of-up-to-15-if-severe-winter-hits-report-warns"
+    },
+    {
+     "name": "TASS, 9 Oct 2026",
+     "url": "https://tass.com/economy/2199723"
+    }
+   ],
+   "note": "Values from press coverage; the report PDF itself was not reached, so check against it. The reference case imposes a 30% stock target on 31 March (a requirement, not a forecast), so it is not counted as ENTSOG's base case.",
+   "series": [
+    {
+     "region": "EU",
+     "scenario": "Reference (30% target imposed)",
+     "base": false,
+     "unit": "%",
+     "qual": "≈",
+     "read": "text",
+     "where": "TASS on the report: 'around 30% by the end of March 2027'",
+     "points": [
+      [
+       "2027-03-31",
+       30
+      ]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "LNG tight, normal winter",
+     "base": false,
+     "unit": "%",
+     "read": "text",
+     "where": "Euronews: 'down to just 13% by March 2027'",
+     "points": [
+      [
+       "2027-03-31",
+       13
+      ]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Russian disruption + severe winter + LNG deficit",
+     "base": false,
+     "unit": "%",
+     "read": "text",
+     "where": "TASS: 'could plunge to 11% by the end of the heating season'",
+     "points": [
+      [
+       "2027-03-31",
+       11
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gs-2026-09-26",
+   "org": "Goldman Sachs",
+   "short": "Goldman Sachs",
+   "title": "European gas outlook (S. Dart), as reported",
+   "url": "https://www.businesstoday.in/world/story/european-gas-prices-may-stay-elevated-this-winter-as-lng-disruptions-persist-goldman-sachs-557961-2026-09-26",
+   "published": "2026-09-26",
+   "published_note": "date of the press report; the note itself may be a few days earlier",
+   "access": "paywalled",
+   "status": "draft",
+   "added": "2026-12-04",
+   "via": [
+    {
+     "name": "Business Today, 26 Sep 2026",
+     "url": "https://www.businesstoday.in/world/story/european-gas-prices-may-stay-elevated-this-winter-as-lng-disruptions-persist-goldman-sachs-557961-2026-09-26"
+    }
+   ],
+   "note": "Northwest Europe storage, assuming 10-year average winter temperatures. Goldman does not define NWE in the report coverage.",
+   "series": [
+    {
+     "region": "NWE",
+     "scenario": "Average temperatures",
+     "base": true,
+     "unit": "%",
+     "read": "text",
+     "where": "'inventories to be only 19% full by the end of March 2027'",
+     "points": [
+      [
+       "2027-03-31",
+       19
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gs-2026-07-21",
+   "org": "Goldman Sachs",
+   "short": "Goldman Sachs",
+   "title": "European gas price forecast raised on Hormuz disruption (S. Dart), as reported",
+   "url": "https://www.investing.com/news/commodities-news/goldman-sachs-hikes-european-gas-price-forecast-on-hormuz-disruption-4803129",
+   "published": "2026-07-21",
+   "published_note": "date of the Reuters report",
+   "access": "paywalled",
+   "status": "draft",
+   "added": "2026-12-04",
+   "via": [
+    {
+     "name": "Reuters via Investing.com, 21 Jul 2026",
+     "url": "https://www.investing.com/news/commodities-news/goldman-sachs-hikes-european-gas-price-forecast-on-hormuz-disruption-4803129"
+    }
+   ],
+   "note": "Earlier edition: NWE storage 'near 67% full by the end of October' and 28% at end of winter, assuming average temperatures.",
+   "series": [
+    {
+     "region": "NWE",
+     "scenario": "Average temperatures",
+     "base": true,
+     "unit": "%",
+     "read": "text",
+     "where": "'end winter, in late March, at 28% full'",
+     "points": [
+      [
+       "2027-03-31",
+       28
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ines-2026-11-10",
+   "org": "INES (German storage operators)",
+   "short": "INES",
+   "title": "Gas-Szenarien, November 2026 update",
+   "url": "https://www.spglobal.com/energy/en/news-research/latest-news/lng/111026-germany-risks-gas-supply-gap-if-winter-proves-extremely-cold-ines",
+   "published": "2026-11-10",
+   "access": "public",
+   "status": "draft",
+   "added": "2026-12-04",
+   "via": [
+    {
+     "name": "Cleanthinking, 10 Nov 2026",
+     "url": "https://www.cleanthinking.de/?p=1075770"
+    },
+    {
+     "name": "S&P Global, 10 Nov 2026",
+     "url": "https://www.spglobal.com/energy/en/news-research/latest-news/lng/111026-germany-risks-gas-supply-gap-if-winter-proves-extremely-cold-ines"
+    }
+   ],
+   "note": "Germany, starting from 61% on 1 Nov 2026. Values from press reading of INES's chart; the warm-weather case has no published number. In the 2010-weather case storage runs out and demand is not fully met in Jan–Mar 2027 (shortfalls of 6.6, 6.2 and 5.9 TWh).",
+   "series": [
+    {
+     "region": "DE",
+     "scenario": "Normal temperatures",
+     "base": true,
+     "unit": "%",
+     "qual": "≈",
+     "read": "chart",
+     "where": "Cleanthinking: 'sinkt bis zum 1. April 2027 auf rund 28 Prozent'",
+     "points": [
+      [
+       "2027-04-01",
+       28
+      ]
+     ]
+    },
+    {
+     "region": "DE",
+     "scenario": "Extremely cold (weather year 2010)",
+     "base": false,
+     "unit": "%",
+     "qual": "≈",
+     "read": "text",
+     "where": "Storage exhausted; shortfalls Jan–Mar 2027",
+     "points": [
+      [
+       "2027-04-01",
+       0
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

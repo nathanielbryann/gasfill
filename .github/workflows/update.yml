@@ -69,6 +69,10 @@ jobs:
         continue-on-error: true
         run: python scripts/fetch_ttf.py
 
+      - name: Check projections file
+        continue-on-error: true
+        run: python scripts/check_projections.py
+
       - name: Fetch Eurostat gas demand
         if: steps.what.outputs.fetch == 'true'
         continue-on-error: true
