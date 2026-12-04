@@ -287,7 +287,8 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <p class="sub-p whatif" id="ol-note"></p>
     <div class="ctrl" style="margin-top:10px">
       <span class="lbl">Country</span><div class="chips" id="ol-chips"></div>
-      <div class="seg seg-sm push" id="ol-n" role="group" aria-label="Past years used"><button type="button" data-v="5">Last 5 years</button><button type="button" data-v="10">Since 2016</button></div>
+      <div class="seg seg-sm push" id="ol-from" role="group" aria-label="Chart starts"><button type="button" data-v="3m">Last 3 months</button><button type="button" data-v="jan">From Jan</button></div>
+      <div class="seg seg-sm" id="ol-n" role="group" aria-label="Past years used"><button type="button" data-v="5">Last 5 years</button><button type="button" data-v="10">Since 2016</button></div>
     </div>
     <div class="ctrl"><span class="lbl" id="ol-y-lbl">Past winters</span><div class="chips" id="ol-years"></div><div class="chips push" id="ol-my"></div></div>
     <div class="key" id="ol-key"></div>
@@ -300,7 +301,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <div class="tbl-scroll"><table id="ol-table"><thead></thead><tbody></tbody></table></div>
     <h3 class="ph-h3" id="ol-y-title">By past winter</h3>
     <div class="tbl-scroll"><table id="ol-ytable"><thead></thead><tbody></tbody></table></div>
-    <div class="foot"><button class="btn sm" type="button" id="png-ol">Save PNG</button><button class="btn sm" type="button" id="dl-ol">Download CSV</button><span id="ol-foot"></span></div>
+    <div class="foot"><button class="btn sm" type="button" id="png-ol">Save PNG</button><button class="btn sm" type="button" id="xl-ol">Download Excel</button><button class="btn sm" type="button" id="dl-ol">Download CSV</button><span id="ol-foot"></span></div>
     <p class="map-note" style="margin:6px 0 0;max-width:none">Click a winter in the chips or in the table to draw it on the chart; clicking again removes it. Your picks are remembered.</p>
   </section>
 
@@ -692,6 +693,112 @@ function saveCSV(name, rows) {
   a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
+
+/* ---------- Excel export: a workbook with the data and a native Excel line chart (no library; a small zip writer) ---------- */
+const XL = (() => {
+  const enc = new TextEncoder();
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) {   // stored (uncompressed) zip: Excel opens it like any other .xlsx
+    const out = [], cen = []; let off = 0;
+    const now = new Date(), dd = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate(), tt = (now.getHours() << 11) | (now.getMinutes() << 5);
+    const h = (sig, ...f) => { const a = new DataView(new ArrayBuffer(f.reduce((s, x) => s + x[1], 4))); a.setUint32(0, sig, true); let p = 4; for (const [v, n] of f) { if (n === 2) a.setUint16(p, v, true); else a.setUint32(p, v >>> 0, true); p += n; } return new Uint8Array(a.buffer); };
+    for (const f of files) {
+      const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+      const lh = h(0x04034b50, [20, 2], [0, 2], [0, 2], [tt, 2], [dd, 2], [crc, 4], [data.length, 4], [data.length, 4], [name.length, 2], [0, 2]);
+      out.push(lh, name, data);
+      cen.push(h(0x02014b50, [20, 2], [20, 2], [0, 2], [0, 2], [tt, 2], [dd, 2], [crc, 4], [data.length, 4], [data.length, 4], [name.length, 2], [0, 2], [0, 2], [0, 2], [0, 2], [0, 4], [off, 4]), name);
+      off += lh.length + name.length + data.length;
+    }
+    const csize = cen.reduce((s, b) => s + b.length, 0);
+    return new Blob(out.concat(cen, [h(0x06054b50, [0, 2], [0, 2], [files.length, 2], [files.length, 2], [csize, 4], [off, 4], [0, 2])]), {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  }
+  const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const serial = d => daysBetween('1899-12-30', d);
+  const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  // colours: the page's light-theme tokens, so a chart made in dark mode still reads on Excel's white
+  let LIGHT = null;
+  function hex(c) {
+    if (!LIGHT) { LIGHT = {}; for (const sh of document.styleSheets) { let rs; try { rs = sh.cssRules; } catch (e) { continue; } for (const r of rs) if (r.selectorText === ':root' && r.style) for (let i = 0; i < r.style.length; i++) { const p = r.style[i]; if (p.startsWith('--')) LIGHT[p] = r.style.getPropertyValue(p).trim(); } } }
+    let v = String(c || '').trim(); const m = /^var\((--[\w-]+)\)$/.exec(v); if (m) v = LIGHT[m[1]] || '#808080';
+    if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map(q => q + q).join('');
+    return /^#[0-9a-f]{6}$/i.test(v) ? v.slice(1).toUpperCase() : '808080';
+  }
+  const ln = (w, c, dash) => '<a:ln w="' + Math.round(w * 0.75 * 12700) + '" cap="rnd"><a:solidFill><a:srgbClr val="' + hex(c) + '"/></a:solidFill>' + (dash ? '<a:prstDash val="dash"/>' : '') + '<a:round/></a:ln>';
+  const rich = (t, sz, b) => '<c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="' + sz + '" b="' + (b ? 1 : 0) + '"/></a:pPr><a:r><a:rPr lang="en-GB" sz="' + sz + '" b="' + (b ? 1 : 0) + '"/><a:t>' + x(t) + '</a:t></a:r></a:p></c:rich></c:tx>';
+  /* o: {name, title, sub, foot, unit, dates[], series[{name, vals[], color, width, dash, legend}], band: {name, lo[], hi[]}, ymin, ymax} */
+  function save(o) {
+    const n = o.dates.length, r0 = 2, r1 = n + 1, ser = o.series;
+    // data columns: date, the series in reading order (q.col, low first), then the band (low, high, and the width the chart stacks on the low)
+    const cols = [{h: 'Date', v: o.dates.map(serial), s: 1}], colOf = new Map();
+    ser.map((q, k) => ({q, k})).sort((a, b) => (a.q.col ?? 50) - (b.q.col ?? 50) || a.k - b.k).forEach(({q, k}) => { colOf.set(k, cols.length); cols.push({h: q.name, v: q.vals}); });
+    const bandAt = cols.length;
+    if (o.band) cols.push({h: o.band.name + ', low', v: o.band.lo}, {h: o.band.name + ', high', v: o.band.hi}, {h: o.band.name + ', width (chart helper)', v: o.band.lo.map((a, i) => ok(a) && ok(o.band.hi[i]) ? o.band.hi[i] - a : null)});
+    const ref = j => 'Data!$' + col(j) + '$' + r0 + ':$' + col(j) + '$' + r1, hdr = j => 'Data!$' + col(j) + '$1';
+    const cell = (j, i) => { const v = cols[j].v[i]; if (!ok(v)) return ''; return '<c r="' + col(j) + (i + 2) + '" s="' + (cols[j].s || 2) + '"><v>' + (cols[j].s === 1 ? v : Math.round(v * 1000) / 1000) + '</v></c>'; };
+    let rows = '<row r="1">' + cols.map((c, j) => '<c r="' + col(j) + '1" t="inlineStr" s="3"><is><t>' + x(c.h) + '</t></is></c>').join('') + '</row>';
+    for (let i = 0; i < n; i++) rows += '<row r="' + (i + 2) + '">' + cols.map((_, j) => cell(j, i)).join('') + '</row>';
+    const dataSheet = HEAD + '<worksheet ' + NS + '><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="13" customWidth="1"/><col min="2" max="' + cols.length + '" width="16" customWidth="1"/></cols><sheetData>' + rows + '</sheetData></worksheet>';
+    const info = [[o.title, 4], [o.sub, 0], [o.foot, 5]];
+    const chartSheet = HEAD + '<worksheet ' + NS + '><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" tabSelected="1" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><sheetData>' +
+      info.map(([t, s], i) => '<row r="' + (i + 1) + '"><c r="A' + (i + 1) + '" t="inlineStr" s="' + s + '"><is><t>' + x(t || '') + '</t></is></c></row>').join('') + '</sheetData><pageMargins left="0.4" right="0.4" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/><drawing r:id="rId1"/></worksheet>';
+    const cache = j => { let p = '', k = 0; cols[j].v.forEach((v, i) => { if (ok(v)) { p += '<c:pt idx="' + i + '"><c:v>' + (Math.round(v * 1000) / 1000) + '</c:v></c:pt>'; k++; } }); return '<c:numCache><c:formatCode>' + (cols[j].s === 1 ? 'd mmm yyyy' : 'General') + '</c:formatCode><c:ptCount val="' + n + '"/>' + p + '</c:numCache>'; };
+    const tx = j => '<c:tx><c:strRef><c:f>' + hdr(j) + '</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>' + x(cols[j].h) + '</c:v></c:pt></c:strCache></c:strRef></c:tx>';
+    const cat = '<c:cat><c:numRef><c:f>' + ref(0) + '</c:f>' + cache(0) + '</c:numRef></c:cat>', val = j => '<c:val><c:numRef><c:f>' + ref(j) + '</c:f>' + cache(j) + '</c:numRef></c:val>';
+    let idx = 0; const hide = [];
+    let area = '';
+    if (o.band) {
+      hide.push(idx); area += '<c:ser><c:idx val="' + idx + '"/><c:order val="' + idx + '"/>' + tx(bandAt) + '<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>' + cat + val(bandAt) + '</c:ser>'; idx++;
+      area += '<c:ser><c:idx val="' + idx + '"/><c:order val="' + idx + '"/><c:tx><c:v>' + x(o.band.name) + '</c:v></c:tx><c:spPr><a:solidFill><a:srgbClr val="9AA4AF"><a:alpha val="30000"/></a:srgbClr></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>' + cat + val(bandAt + 2) + '</c:ser>'; idx++;
+      area = '<c:areaChart><c:grouping val="stacked"/><c:varyColors val="0"/>' + area + '<c:axId val="50010"/><c:axId val="50020"/></c:areaChart>';
+    }
+    let lines = '';
+    ser.forEach((q, k) => { const j = colOf.get(k); if (q.legend === false) hide.push(idx);
+      lines += '<c:ser><c:idx val="' + idx + '"/><c:order val="' + idx + '"/>' + tx(j) + '<c:spPr>' + ln(q.width || 2, q.color, q.dash) + '</c:spPr><c:marker><c:symbol val="none"/></c:marker>' + cat + val(j) + '<c:smooth val="0"/></c:ser>'; idx++; });
+    const sc = '<c:scaling><c:orientation val="minMax"/>' + (ok(o.ymax) ? '<c:max val="' + o.ymax + '"/>' : '') + (ok(o.ymin) ? '<c:min val="' + o.ymin + '"/>' : '') + '</c:scaling>';
+    const axTx = '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900"><a:solidFill><a:srgbClr val="5F6B78"/></a:solidFill></a:defRPr></a:pPr><a:endParaRPr lang="en-GB"/></a:p></c:txPr>';
+    const axLn = '<c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="B9C2CC"/></a:solidFill></a:ln></c:spPr>';
+    const chart = HEAD + '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="' + REL + '"><c:roundedCorners val="0"/><c:chart>' +
+      '<c:title>' + rich(o.title, 1300, true) + '<c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>' + area +
+      '<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>' + lines + '<c:marker val="1"/><c:axId val="50010"/><c:axId val="50020"/></c:lineChart>' +
+      '<c:dateAx><c:axId val="50010"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="mmm yy" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/>' + axLn + axTx + '<c:crossAx val="50020"/><c:crosses val="autoZero"/><c:auto val="0"/><c:lblOffset val="100"/><c:baseTimeUnit val="days"/><c:majorUnit val="1"/><c:majorTimeUnit val="months"/></c:dateAx>' +
+      '<c:valAx><c:axId val="50020"/>' + sc + '<c:delete val="0"/><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E3E7EC"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>' +
+      '<c:title>' + rich(o.unit || '', 900, false) + '<c:overlay val="0"/></c:title><c:numFmt formatCode="0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>' + axTx + '<c:crossAx val="50010"/><c:crosses val="autoZero"/><c:crossBetween val="midCat"/></c:valAx>' +
+      '</c:plotArea><c:legend><c:legendPos val="b"/>' + hide.map(i => '<c:legendEntry><c:idx val="' + i + '"/><c:delete val="1"/></c:legendEntry>').join('') + '<c:overlay val="0"/>' + axTx + '</c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>' +
+      '<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr></c:chartSpace>';
+    const drawing = HEAD + '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:twoCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>4</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>16</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>36</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>' +
+      '<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="' + REL + '" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>';
+    const styles = HEAD + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="d mmm yyyy"/><numFmt numFmtId="165" formatCode="0.0"/></numFmts>' +
+      '<fonts count="4"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="14"/><name val="Calibri"/><family val="2"/></font><font><sz val="9"/><color rgb="FF5F6B78"/><name val="Calibri"/><family val="2"/></font></fonts>' +
+      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    const blob = zip([
+      {name: '[Content_Types].xml', data: HEAD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/></Types>'},
+      {name: '_rels/.rels', data: HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + REL + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+      {name: 'xl/workbook.xml', data: HEAD + '<workbook ' + NS + '><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="Chart" sheetId="1" r:id="rId1"/><sheet name="Data" sheetId="2" r:id="rId2"/></sheets></workbook>'},
+      {name: 'xl/_rels/workbook.xml.rels', data: HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + REL + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + REL + '/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="' + REL + '/styles" Target="styles.xml"/></Relationships>'},
+      {name: 'xl/styles.xml', data: styles},
+      {name: 'xl/worksheets/sheet1.xml', data: chartSheet},
+      {name: 'xl/worksheets/_rels/sheet1.xml.rels', data: HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + REL + '/drawing" Target="../drawings/drawing1.xml"/></Relationships>'},
+      {name: 'xl/worksheets/sheet2.xml', data: dataSheet},
+      {name: 'xl/drawings/drawing1.xml', data: drawing},
+      {name: 'xl/drawings/_rels/drawing1.xml.rels', data: HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + REL + '/chart" Target="../charts/chart1.xml"/></Relationships>'},
+      {name: 'xl/charts/chart1.xml', data: chart},
+    ]);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = o.name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  return {save, zip, hex};
+})();
 
 /* ---------- state ---------- */
 const ST = {
@@ -1460,7 +1567,7 @@ $('#dl-hist').addEventListener('click', () => {
 });
 
 /* ---------- winter outlook: today's level plus each past year's day-by-day change ---------- */
-const OL = {n: +lsGet('ol-n', 10), sel: lsGet('ol-sel', []), ext: lsGet('ol-ext', true)};
+const OL = {n: +lsGet('ol-n', 10), sel: lsGet('ol-sel', []), ext: lsGet('ol-ext', true), from: lsGet('ol-from', '3m') === 'jan' ? 'jan' : '3m', last: null};
 function horizonFor(d) {
   const y = +d.slice(0, 4), m = +d.slice(5, 7);
   if (m >= 10) return {kind: 'winter', end: (y + 1) + '-03-31'};
@@ -1519,12 +1626,15 @@ function renderOutlook() {
     'if, from the chosen day, it changes the way it did on the same days in each past year (scaled to each year\'s capacity). A what-if on past patterns, not a forecast. Pick an earlier day above to see how it compared with what happened.';
   if (!R) { $('#ol-chart').innerHTML = '<p class="map-msg" style="padding:30px 0">Not enough history for ' + esc(cname(code)) + ' from this day.</p>'; $('#ol-sub').textContent = ''; $('#ol-years').innerHTML = ''; $('#ol-key').innerHTML = ''; myToggle($('#ol-my'), false); $('#ol-mine').hidden = true; }
   else {
-    const pre = 90, N = pre + R.n + 1, idx = i => i - pre, date = i => addDays(R.d, idx(i));
+    // the chart starts 3 months before the chosen day, or on 1 January of the year this winter's storage was filled
+    const yJan = +R.H.end.slice(0, 4) - (winter ? 1 : 0);
+    $('#ol-from [data-v="jan"]').textContent = 'From Jan ' + yJan; segInitPaint('#ol-from', OL.from);
+    const pre = OL.from === 'jan' ? Math.max(1, daysBetween(yJan + '-01-01', R.d)) : 90, N = pre + R.n + 1, idx = i => i - pre, date = i => addDays(R.d, idx(i));
     const at = (arr, i) => idx(i) >= 0 ? arr[idx(i)] : null;
     const actual = Array.from({length: N}, (_, i) => { const t = date(i); return t <= LAST ? val(code, 'full', t) : null; });
     const sel = new Set(OL.sel), low = R.ends[0], high = R.ends[R.ends.length - 1];
     const ext = OL.ext && R.paths.length > 1, line = q => Array.from({length: N}, (_, i) => at(q.p, i));
-    const series = R.paths.filter(q => !sel.has(q.y0) && !(ext && (q === low || q === high))).map(q => ({name: q.label, vals: line(q), color: 'var(--line-strong)', width: 1, noDot: true}));
+    const series = R.paths.filter(q => !sel.has(q.y0) && !(ext && (q === low || q === high))).map(q => ({name: 'like ' + q.label, vals: line(q), color: 'var(--line-strong)', width: 1, noDot: true, legend: false}));
     if (ext && !sel.has(high.y0)) series.push({name: 'like ' + high.label, vals: line(high), color: 'var(--inj)', width: 1.5, noDot: true, endLabel: 'like ' + high.label + ' ' + endTxt(high)});
     if (ext && !sel.has(low.y0)) series.push({name: 'like ' + low.label, vals: line(low), color: 'var(--wdr)', width: 1.5, noDot: true, endLabel: 'like ' + low.label + ' ' + endTxt(low)});
     const picked = R.paths.filter(q => sel.has(q.y0)).sort((a, b) => a.y0 - b.y0), pc = pickColours(picked.map(q => q.y0));
@@ -1551,7 +1661,7 @@ function renderOutlook() {
     if (mp) series.push(...mp.series);
     series.push({name: 'Actual', vals: actual, color: 'var(--ink)', width: 2.5});
     renderMyVsWhatIf(L && winter ? L.M : null, R, code);
-    const ticks = dates.map((t, i) => t.slice(8) === '01' ? [i, MON[+t.slice(5, 7) - 1]] : null).filter(Boolean);
+    const ticks = dates.map((t, i) => t.slice(8) === '01' ? [i, MON[+t.slice(5, 7) - 1] + (t.slice(5, 7) === '01' ? ' ' + t.slice(2, 4) : '')] : null).filter(Boolean);
     const shades = [], refs = [];
     if (!winter && isTarget(code)) {
       const a = dates.indexOf(R.d.slice(0, 4) + '-10-01'), b = dates.indexOf(R.d.slice(0, 4) + '-12-01');
@@ -1564,6 +1674,8 @@ function renderOutlook() {
       picked.map(q => '<span><i style="background:' + colOf(q.y0) + ';height:3px"></i>What-if like ' + q.label + '</span>').join('') + (mp ? mp.key : '') +
       (refs.length ? '<span><i class="tgt"></i>90% target</span>' : '');
     $('#ol-note').innerHTML = whatIfNote(code, R, picked[0] || low, winter);
+    OL.last = {code, d: R.d, dates, series, band: {name: 'Range of past ' + (winter ? 'winters' : 'years'), lo: dates.map((_, i) => at(R.lo, i)), hi: dates.map((_, i) => at(R.hi, i))},
+      title: (winter ? 'Winter outlook' : 'Refill outlook') + ' · ' + cname(code), sub: $('#ol-sub').textContent.replace(/^[^·]*· /, '') + ' · what-if lines repeat each past ' + (winter ? 'winter' : 'year') + '\'s day-by-day changes from today\'s level; they are not forecasts'};
     plot($('#ol-chart'), {
       n: N, series, band: {lo: dates.map((_, i) => at(R.lo, i)), hi: dates.map((_, i) => at(R.hi, i))}, bands: mp ? mp.bands : [], xTicks: ticks, unit: '%', clamp: [0, 100], padR: R.paths.some(q => q.empty) || mp ? 160 : 122,
       vlines: [{i: pre, label: fmtDM(R.d)}], shades, refs, H: ($('#ol-chart').clientWidth || 600) < 520 ? 250 : 320,
@@ -1613,6 +1725,13 @@ function renderOutlook() {
     const y = +tr.dataset.y; OL.sel = OL.sel.includes(y) ? OL.sel.filter(x => x !== y) : OL.sel.concat(y); lsSet('ol-sel', OL.sel); renderOutlook();
   }));
 }
+$('#ol-from').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; OL.from = b.dataset.v; lsSet('ol-from', OL.from); renderOutlook(); });
+$('#xl-ol').addEventListener('click', () => {   // the chart as shown, as an Excel workbook with a native Excel chart
+  const o = OL.last; if (!o) return;
+  XL.save({name: 'outlook-' + o.code + '-from-' + o.d + (OL.from === 'jan' ? '-since-jan' : '') + '.xlsx', title: o.title, sub: o.sub, foot: srcLine(''), unit: '% of working gas volume',
+    dates: o.dates, band: o.band, ymin: 0, series: o.series.map(q => ({name: q.name.replace(/^like /, 'What-if like ').replace(/^Median$/, 'Median of past years'), vals: q.vals, color: q.color, width: q.width, dash: !!q.dash, legend: q.legend,
+      col: q.name === 'Actual' ? 0 : q.name === 'Median' ? 1 : /^My /.test(q.name) ? 2 + CASES.indexOf(q.name.slice(3)) : q.legend === false ? 9 : 6}))});
+});
 $('#dl-ol').addEventListener('click', () => {
   const R = outlook(ST.code, ST.date, OL.n); if (!R) return;
   const M = MY.show ? myOf(R.code) : null, mc = M ? CASES.filter(c => M.ser[c]) : [];
