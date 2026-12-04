@@ -375,6 +375,27 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <div class="foot"><button class="btn sm" type="button" id="png-fl">Save PNG</button><button class="btn sm" type="button" id="dl-fl">Download CSV</button><span>Season starts: the first day, after the winter low or the autumn peak, of a 14-day run in which the 7-day average net flow keeps the same sign. Grey dates: the day of the top flow, peak or low.</span></div>
   </section>
 
+  <section class="panel" id="rate" hidden>
+    <div class="chart-head"><h2>Daily change by calendar day <span class="sub" id="rt-sub"></span></h2></div>
+    <p class="sub-p" id="rt-intro">How fast storage rises or falls on each calendar day: the average over past winters, with this winter on top. The shaded days are the Christmas and New Year holidays (22 Dec–6 Jan); the table compares them with the three weeks before (1–21 Dec) and after (7–27 Jan).</p>
+    <div class="ctrl" style="margin-top:10px"><span class="lbl">Country</span><div class="chips" id="rt-chips"></div></div>
+    <div class="kpis" id="rt-kpis"></div>
+    <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
+      <span class="lbl">Show</span><div class="chips" id="rt-show"></div>
+    </div>
+    <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
+      <div class="seg seg-sm" id="rt-range" role="group" aria-label="Days shown"><button type="button" data-v="hol">Dec–Jan</button><button type="button" data-v="win">Oct–Mar</button></div>
+      <div class="seg seg-sm" id="rt-smooth" role="group" aria-label="Smoothing"><button type="button" data-v="1">Daily</button><button type="button" data-v="7">7-day average</button></div>
+      <div class="seg seg-sm" id="rt-unit" role="group" aria-label="Unit"><button type="button" data-v="gwh">GWh/d</button><button type="button" data-v="pp">% of capacity per day</button></div>
+    </div>
+    <div class="key" id="rt-key"></div>
+    <div class="chart-wrap" id="rt-chart"></div>
+    <div class="foot"><button class="btn sm" type="button" id="png-rt">Save PNG</button><button class="btn sm" type="button" id="dl-rt">Download CSV</button><span id="rt-foot"></span></div>
+    <h3 class="ph-h3">Holidays against the weeks around them <span id="rt-t-sub"></span></h3>
+    <div class="tbl-scroll"><table id="rt-table"><thead></thead><tbody></tbody></table></div>
+    <p class="map-note" style="margin:8px 0 0;max-width:none">Daily change = injection minus withdrawal as reported to AGSI+ (negative = storage falling). Weather moves these numbers most, so a single winter can go either way (the very mild New Year of 2022/23 even saw net injection); averages over several winters damp that. Each date falls on a different weekday every year, and weekends usually draw less, so the 3-year line is noisier than the longer ones. The table always uses daily values, whatever the smoothing chosen for the chart.</p>
+  </section>
+
   <section class="panel" id="terms" hidden>
     <div class="chart-head"><h2>LNG terminals <span class="sub" id="tm-sub"></span></h2></div>
     <div class="ctrl"><span class="lbl">Country</span><div class="chips" id="tm-chips"></div></div>
@@ -427,6 +448,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
       <li><b>Winter outlook:</b> starts from the chosen day's fill level and adds, day by day, the change in storage of the same calendar days in each past year (gas in storage change divided by that year's working gas volume, so capacity changes don't distort it), kept between 0% and 100%. Each past year gives one path; the chart shows them all, their median and range. From April to September it becomes a refill outlook to 1 December. It is a what-if on past patterns, not a forecast: it doesn't know this winter's weather, prices or LNG supply, and a nearly empty store can't withdraw as fast as a full one.</li>
       <li><b>Injection &amp; withdrawal:</b> injection and withdrawal are AGSI+ daily flows (GWh/d); net flow is injection minus withdrawal. <i>Days left at this pace</i> divides gas in storage (or the gap to 30% or 90%) by the last 7 days' average net flow, so it assumes that pace holds. <i>Cumulative since the season started</i> is the change in gas in storage since the end of 30 September (withdrawal season) or 31 March (injection season), in TWh. A season starts on the first day of a 14-day run in which the centred 7-day average net flow keeps the same sign, searched from the winter low (injection) or the autumn peak (withdrawal), so a short mild spell mid-winter doesn't count. Season totals add up daily injection (April–September) or withdrawal (October–March), so they are gross flows.</li>
       <li><b>Winter so far:</b> compares the change in gas in storage since the chosen start (end of 30 September, end of 31 October, or the day before the country's withdrawal season began) with the same calendar days in each past winter since 2016, as a share of each year's capacity; rank 1 is the biggest drop. <i>Pace vs normal</i> compares the average net flow over those days with the five previous winters. <i>Tracking like</i> starts the winter outlook from the chosen start and names the past winters whose paths stayed closest to what actually happened (smallest average gap). <i>Milestones</i> come from the outlook run from the chosen day, plus a straight-line projection at the last 7 days' pace. Germany's 30% on 1 February is the national rule for winter 2026/27 (Gasspeicherfüllstandsverordnung, in force until 31 March 2027).</li>
+      <li><b>Daily change by calendar day:</b> the net daily change (injection minus withdrawal, AGSI+) on each calendar day from 1 Oct to 31 Mar, averaged over the last 3 and 5 complete winters and over all winters since 2016/17 (29 Feb left out); the winter of the chosen day is drawn up to that day. In GWh/d or as % of the working gas volume per day; optionally a 7-day centred average. The holiday comparison uses daily values: the mean over 22 Dec–6 Jan against the mean of 1–21 Dec and 7–27 Jan, so the usual speed-up from December to January does not count as a holiday effect. For the averages, each window is first averaged per winter.</li>
       <li><b>My projection:</b> your own daily EU fill path in three cases (base, optimistic, conservative), kept in <code>data/my_projection.csv</code> and imported with <code>scripts/import_my_projection.py</code>, which checks that every value is 0–100% and that optimistic ≥ base ≥ conservative. Only the latest version is shown (earlier ones stay in the git history). It is drawn on Winter so far, Winter outlook and Projections and can be hidden with the <i>My projection</i> switch in any of them; it is never part of the case averages. In the Winter outlook table, <i>closest what-if</i> is the past winter whose what-if path has the smallest average gap to your path over the days both cover.</li>
       <li><b>Projections:</b> values from other organisations' reports, added via chat with Claude and kept in <code>data/projections.json</code> with the publication date, the scenario, where in the report each value was read (text, table or chart) and whether it is still a draft. Values given in bcm are converted with the source's own storage capacity when it states one (otherwise 10.55 TWh per bcm and the AGSI+ working gas volume); TWh with the AGSI+ working gas volume. Every scenario is filed as base, optimistic (lower demand or more supply than the base case) or conservative (higher demand, less supply or disruption), following the source's own assumptions. Each case's average and median take one value per organisation (the mean of its scenarios in that case) from its latest edition in the selected period; drafts are included and marked in the table. <i>Gasfill what-if</i> is the winter outlook above: today's level plus each past winter's day-by-day changes. Paywalled projections are shown as reported in the press and marked as such.</li>
       <li><b>Demand:</b> <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table" target="_blank" rel="noopener">Eurostat nrg_cb_gasm</a>, monthly inland consumption of natural gas (code IC_CAL_MG, TJ on a gross calorific value basis, shown in TWh), published about two to three months late; recent months are often provisional. <i>Share of a year's demand</i> is gas in storage divided by demand in the 12 complete months before that day (or the latest 12 Eurostat has). The <i>AGSI reference</i> version uses the yearly consumption figure that AGSI+ itself publishes for each country (the basis of the EU rule's alternative target of 35% of annual consumption); it is a reported reference, not measured demand. <i>Weeks of winter demand</i> divides gas in storage by the average daily demand of the latest Dec–Feb before that day; it is not how long storage lasts, because production, pipeline imports and LNG keep flowing. <i>Storage's share of winter demand</i> is a month's net withdrawal (AGSI+) divided by that month's demand.</li>
@@ -727,14 +749,14 @@ function setDate(d, opts = {}) {
   $('#d-slider').value = daysBetween(FIRST, d);
   $('#snap-title').textContent = fmtDay(d);
   renderKpis(); renderSnapView(); renderTable();
-  if (!opts.light) { renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderTerms(); }
+  if (!opts.light) { renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); }
 }
 function initDate() {
   const sl = $('#d-slider'), inp = $('#d-input');
   sl.max = daysBetween(FIRST, LAST); inp.min = FIRST; inp.max = LAST;
   let raf = 0;
   sl.addEventListener('input', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setDate(addDays(FIRST, +sl.value), {light: true})); });
-  sl.addEventListener('change', () => { renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderTerms(); });
+  sl.addEventListener('change', () => { renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); });
   inp.addEventListener('change', () => { if (inp.value) setDate(inp.value); });
   $('#d-prev').addEventListener('click', () => setDate(addDays(ST.date, -1)));
   $('#d-next').addEventListener('click', () => setDate(addDays(ST.date, 1)));
@@ -752,7 +774,7 @@ function initDate() {
   }
   $('#d-ticks').innerHTML = ticks.join('');
 }
-function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; } $('#d-play').textContent = '▶ Play'; renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderTerms(); }
+function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; } $('#d-play').textContent = '▶ Play'; renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); }
 
 /* ---------- map and ranking ---------- */
 const FULL_BREAKS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
@@ -1956,6 +1978,132 @@ $('#dl-fl').addEventListener('click', () => {
     .concat(st.map(r => [r.label, r.start, r.injStart, r.injected, r.maxInj && r.maxInj.v, r.maxInj && r.maxInj.d, r.peak && r.peak.v, r.peak && r.peak.d, r.wdrStart, r.withdrawn, r.maxWdr && r.maxWdr.v, r.maxWdr && r.maxWdr.d, r.low && r.low.v, r.low && r.low.d, r.partInj || r.partWdr ? 'yes' : ''])));
 });
 
+/* ---------- daily change by calendar day: past-winter averages, and the Christmas holidays against the weeks around them ---------- */
+const RT = {show: lsGet('rt-show', ['3', '5', 'all', 'now']), unit: lsGet('rt-unit', 'gwh'), smooth: String(lsGet('rt-smooth', '1')), range: lsGet('rt-range', 'hol')};
+const RT_WIN = {pre: ['12-01', '12-21'], hol: ['12-22', '01-06'], post: ['01-07', '01-27']};
+const RT_WTXT = {pre: '1–21 Dec', hol: '22 Dec–6 Jan', post: '7–27 Jan'};
+const RT_MD = (() => { const a = []; for (let d = '2025-10-01'; d <= '2026-03-31'; d = addDays(d, 1)) a.push(d.slice(5)); return a; })();   // 1 Oct to 31 Mar, no 29 Feb
+const rtDate = (Y, md) => (+md.slice(0, 2) >= 10 ? Y : Y + 1) + '-' + md;
+const wLabel = Y => Y + '/' + String(Y + 1).slice(2);
+function rtUnit(code, d, v) { if (!ok(v)) return null; if (RT.unit !== 'pp') return v; const w = val(code, 'wgv', d); return ok(w) && w > 0 ? v / (w * 10) : null; }
+const rtRaw = (code, d) => rtUnit(code, d, net(code, d));                                  // GWh/d, or pp of capacity per day
+const rtVal = (code, d) => rtUnit(code, d, RT.smooth === '7' ? c7(code, d) : net(code, d));
+const rtFmt = (v, sign) => !ok(v) ? '–' : RT.unit === 'pp' ? (sign ? fmtS(v, 2) : fmtN(v, 2)) : (sign ? fmtS(v, 0) : fmtN(v, 0));
+const rtU = () => RT.unit === 'pp' ? 'pp/d' : 'GWh/d';
+function rtWinters(code) {   // the winter of the chosen day (or the coming one) and the complete winters before it
+  const Yr = winterOf(ST.date) ?? +ST.date.slice(0, 4), past = [];
+  for (let Y = +S.start.slice(0, 4); Y < Yr; Y++) {
+    if (rtDate(Y, '10-01') < S.start) continue;
+    let k = 0; for (const md of RT_MD) if (ok(net(code, rtDate(Y, md)))) k++;
+    if (k >= 150) past.push(Y);
+  }
+  return {Yr, past};
+}
+function rtWin(code, Y, w, upto) {   // mean daily change over a window of winter Y, counting only days up to `upto`
+  const d0 = rtDate(Y, RT_WIN[w][0]), d1 = rtDate(Y, RT_WIN[w][1]); let sm = 0, k = 0, n = 0;
+  for (let d = d0; d <= d1; d = addDays(d, 1)) { n++; if (upto && d > upto) continue; const v = rtRaw(code, d); if (ok(v)) { sm += v; k++; } }
+  return {v: k ? sm / k : null, k, n};
+}
+function rtEffect(pre, hol, post) {   // holiday drawdown against the mean of the weeks before and after
+  if (!ok(pre) || !ok(hol) || !ok(post)) return null;
+  const around = (pre + post) / 2; if (around >= 0) return null;
+  return {around, pct: (hol / around - 1) * 100, rose: hol > 0};
+}
+const rtEffTxt = e => !e ? '–' : e.rose ? 'storage rose' : Math.abs(e.pct) < 0.5 ? 'same pace' : fmtN(Math.abs(e.pct), 0) + '% ' + (e.pct < 0 ? 'slower' : 'faster');
+function rtStats(code) {
+  const {Yr, past} = rtWinters(code);
+  const per = past.map(Y => { const w = {pre: rtWin(code, Y, 'pre').v, hol: rtWin(code, Y, 'hol').v, post: rtWin(code, Y, 'post').v}; return {Y, ...w, e: rtEffect(w.pre, w.hol, w.post)}; });
+  const grp = (k, label) => { const ys = per.slice(-k); if (ys.length < Math.min(k, 2)) return null; const m = key => { const xs = ys.map(r => r[key]).filter(ok); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; };
+    const pre = m('pre'), hol = m('hol'), post = m('post'); return {k, label, ys: ys.map(r => r.Y), pre, hol, post, e: rtEffect(pre, hol, post)}; };
+  const groups = {'3': grp(3, '3-year average'), '5': grp(5, '5-year average'), all: per.length >= 2 ? grp(per.length, 'All winters') : null};
+  const upto = ST.date, nw = {Y: Yr, pre: rtWin(code, Yr, 'pre', upto), hol: rtWin(code, Yr, 'hol', upto), post: rtWin(code, Yr, 'post', upto)};
+  nw.e = nw.pre.k === nw.pre.n && nw.hol.k === nw.hol.n && nw.post.k === nw.post.n ? rtEffect(nw.pre.v, nw.hol.v, nw.post.v) : null;
+  return {Yr, past, per, groups, now: nw};
+}
+const RT_LINES = [
+  {v: '3', col: 'var(--s2)', w: 2.25},
+  {v: '5', col: 'var(--s1)', w: 2.25},
+  {v: 'all', col: 'var(--ink-2)', w: 2, dash: '6 4'},
+  {v: 'now', col: 'var(--ink)', w: 3},
+  {v: 'each', col: 'var(--line-strong)', w: 1},
+];
+function renderRate() {
+  if (!S) return;
+  const code = ST.code, X = rtStats(code), G = X.groups, on = new Set(RT.show);
+  $('#rt-chips').innerHTML = CO.map(c => '<button type="button" class="zp" data-c="' + c.code + '" aria-pressed="' + (c.code === code) + '"><i style="background:var(--ink)"></i>' + esc(c.code) + '</button>').join('');
+  $('#rt-chips').querySelectorAll('.zp').forEach(b => b.addEventListener('click', () => selectCountry(b.dataset.c, false)));
+  ['range', 'smooth', 'unit'].forEach(k => segInitPaint('#rt-' + k, String(RT[k])));
+  const span = ys => ys.length ? wLabel(ys[0]) + (ys.length > 1 ? '–' + wLabel(ys[ys.length - 1]) : '') : '';
+  const lab = {'3': '3-year avg', '5': '5-year avg', all: 'All-winter avg', now: wLabel(X.Yr) + (winterOf(ST.date) === X.Yr ? ' so far' : ''), each: 'Each past winter'};
+  const avail = {'3': !!G['3'], '5': !!G['5'], all: !!G.all, now: true, each: X.past.length > 0};
+  $('#rt-show').innerHTML = RT_LINES.filter(L => avail[L.v]).map(L => '<button type="button" class="zp" data-v="' + L.v + '" aria-pressed="' + on.has(L.v) + '"' + (G[L.v] ? ' title="' + span(G[L.v].ys) + '"' : '') + '><i style="background:' + L.col + '"></i>' + lab[L.v] + (G[L.v] ? ' <span class="ev">' + span(G[L.v].ys) + '</span>' : '') + '</button>').join('');
+  $('#rt-show').querySelectorAll('.zp').forEach(b => b.addEventListener('click', () => { const v = b.dataset.v; RT.show = on.has(v) ? RT.show.filter(x => x !== v) : RT.show.concat(v); lsSet('rt-show', RT.show); renderRate(); }));
+  $('#rt-sub').textContent = cname(code) + ' · ' + X.past.length + ' past winters' + (X.past.length ? ' (' + span(X.past) + ')' : '') + ' and ' + wLabel(X.Yr);
+  // tiles
+  const tiles = [];
+  for (const k of ['3', '5', 'all']) { const g = G[k]; if (!g) continue;
+    tiles.push([g.label + ', holidays', !g.e ? '–' : g.e.rose ? '+<small> net injection</small>' : fmtN(Math.abs(g.e.pct), 0) + '<small>% ' + (g.e.pct < 0 ? 'slower' : 'faster') + '</small>',
+      RT_WTXT.hol + ' ' + rtFmt(g.hol, true) + ' ' + rtU() + ' vs ' + rtFmt(g.e ? g.e.around : null, true) + ' in the weeks around · ' + span(g.ys)]); }
+  if (X.per.length) { const sl = X.per.filter(r => r.e && (r.e.rose || r.e.pct < 0)), fa = X.per.filter(r => r.e && !r.e.rose && r.e.pct >= 0);
+    tiles.push(['Slower over the holidays', sl.length + '<small> of ' + X.per.filter(r => r.e).length + ' winters</small>', fa.length ? 'not in ' + fa.map(r => wLabel(r.Y)).join(', ') : 'in every past winter']); }
+  { const n = X.now, g = G['3'] || G.all;
+    if (n.e) tiles.push([wLabel(X.Yr) + ', holidays', n.e.rose ? '+<small> net injection</small>' : fmtN(Math.abs(n.e.pct), 0) + '<small>% ' + (n.e.pct < 0 ? 'slower' : 'faster') + '</small>', RT_WTXT.hol + ' ' + rtFmt(n.hol.v, true) + ' vs ' + rtFmt(n.e.around, true) + ' ' + rtU() + ' around']);
+    else { const w = n.hol.k ? 'hol' : 'pre', c = n[w];
+      if (c.k) tiles.push([wLabel(X.Yr) + ', ' + RT_WTXT[w], rtFmt(c.v, true) + '<small>' + rtU() + '</small>', (c.k < c.n ? 'so far, ' + c.k + ' of ' + c.n + ' days' : 'all ' + c.n + ' days') + (g && ok(g[w]) ? ' · ' + g.label.toLowerCase() + ' ' + rtFmt(g[w], true) : '')]);
+      else tiles.push([wLabel(X.Yr), '–', 'the comparison starts on 1 Dec']); } }
+  $('#rt-kpis').innerHTML = tiles.map(([l, v, s2]) => '<div class="kpi"><span class="l">' + esc(l) + '</span><span class="v">' + v + '</span><span class="s">' + esc(s2) + '</span></div>').join('');
+  // chart
+  const MD = RT.range === 'hol' ? RT_MD.slice(RT_MD.indexOf('12-01'), RT_MD.indexOf('01-31') + 1) : RT_MD, N = MD.length;
+  const avgLine = ys => MD.map(md => { let sm = 0, k = 0; for (const Y of ys) { const v = rtVal(code, rtDate(Y, md)); if (ok(v)) { sm += v; k++; } } return k ? sm / k : null; });
+  const series = [], lines = {};
+  if (on.has('each')) for (const Y of X.past) series.push({name: wLabel(Y), vals: MD.map(md => rtVal(code, rtDate(Y, md))), color: 'var(--line-strong)', width: 1, noDot: true});
+  for (const k of ['all', '5', '3']) if (on.has(k) && G[k]) { const L = RT_LINES.find(q => q.v === k); lines[k] = avgLine(G[k].ys); series.push({name: lab[k], vals: lines[k], color: L.col, width: L.w, dash: L.dash, endLabel: lab[k].replace(' avg', '')}); }
+  if (on.has('now')) { lines.now = MD.map(md => { const d = rtDate(X.Yr, md); return d <= ST.date ? rtVal(code, d) : null; }); series.push({name: lab.now, vals: lines.now, color: 'var(--ink)', width: 3, endLabel: wLabel(X.Yr)}); }
+  const ref = md => rtDate(2025, md), a = MD.indexOf(RT_WIN.hol[0]), b = MD.indexOf(RT_WIN.hol[1]);
+  const ticks = MD.map((md, i) => RT.range === 'hol' ? (['01', '08', '15', '22'].includes(md.slice(3)) ? [i, fmtDM(ref(md))] : null) : (md.slice(3) === '01' ? [i, MON[+md.slice(0, 2) - 1]] : null)).filter(Boolean);
+  $('#rt-key').innerHTML = series.filter(q => q.endLabel).reverse().map(q => '<span>' + (q.dash ? '<i class="dash"></i>' : '<i style="background:' + q.color + (q.width >= 3 ? ';height:4px' : '') + '"></i>') + esc(q.name) + '</span>').join('') +
+    (on.has('each') ? '<span><i style="background:var(--line-strong)"></i>Each past winter</span>' : '') + '<span><i class="box" style="background:var(--window)"></i>Holidays, ' + RT_WTXT.hol + '</span>';
+  plot($('#rt-chart'), {
+    n: N, series, xTicks: ticks, unit: rtU(), zero: true, padR: 92, shades: a >= 0 && b >= 0 ? [[a, b, 'Christmas–New Year']] : [],
+    H: ($('#rt-chart').clientWidth || 600) < 520 ? 250 : 320, aria: 'Daily storage change by calendar day for ' + cname(code),
+    tip: i => {
+      let h = '<b>' + fmtDM(ref(MD[i])) + '</b>' + (i >= a && i <= b ? ' <span class="mut">holidays</span>' : '');
+      for (const q of series.slice().reverse()) if (q.endLabel && ok(q.vals[i])) h += '<br>' + swatch(q.color) + esc(q.name) + ' <b>' + rtFmt(q.vals[i], true) + '</b>';
+      return h + ' <span class="mut">' + rtU() + '</span>';
+    },
+  });
+  $('#rt-foot').textContent = (RT.smooth === '7' ? '7-day centred average of each day; ' : 'Daily values; ') + 'averages take each calendar day over the winters named (29 Feb left out).';
+  // table
+  $('#rt-t-sub').textContent = rtU() + ', average per day · negative = storage falling';
+  $('#rt-table thead').innerHTML = '<tr><th>Winter</th><th class="num">Before<small>' + RT_WTXT.pre + '</small></th><th class="num">Holidays<small>' + RT_WTXT.hol + '</small></th><th class="num">After<small>' + RT_WTXT.post + '</small></th><th class="num">Around<small>mean of before and after</small></th><th class="num">Holiday drawdown<small>vs around</small></th></tr>';
+  const cell = c => c.k ? rtFmt(c.v, true) + (c.k < c.n ? ' <span class="est">' + c.k + '/' + c.n + ' d</span>' : '') : '–';
+  const n = X.now;
+  let body = '<tr class="sel"><td>' + wLabel(X.Yr) + (winterOf(ST.date) === X.Yr ? ' <span class="est">to ' + fmtDM(ST.date) + '</span>' : '') + '</td><td class="num">' + cell(n.pre) + '</td><td class="num">' + cell(n.hol) + '</td><td class="num">' + cell(n.post) + '</td><td class="num">' + (n.e ? rtFmt(n.e.around, true) : '–') + '</td><td class="num">' + rtEffTxt(n.e) + '</td></tr>';
+  body += X.per.slice().reverse().map(r => '<tr><td>' + wLabel(r.Y) + '</td><td class="num">' + rtFmt(r.pre, true) + '</td><td class="num">' + rtFmt(r.hol, true) + '</td><td class="num">' + rtFmt(r.post, true) + '</td><td class="num">' + (r.e ? rtFmt(r.e.around, true) : '–') + '</td><td class="num"><b>' + rtEffTxt(r.e) + '</b></td></tr>').join('');
+  for (const k of ['3', '5', 'all']) { const g = G[k]; if (!g) continue;
+    body += '<tr class="agg"><td>' + g.label + ' <span class="est">' + span(g.ys) + '</span></td><td class="num">' + rtFmt(g.pre, true) + '</td><td class="num">' + rtFmt(g.hol, true) + '</td><td class="num">' + rtFmt(g.post, true) + '</td><td class="num">' + (g.e ? rtFmt(g.e.around, true) : '–') + '</td><td class="num">' + rtEffTxt(g.e) + '</td></tr>'; }
+  $('#rt-table tbody').innerHTML = body;
+}
+function initRate() {
+  const seg = (k, store) => segInit('#rt-' + k, String(RT[k]), v => { RT[k] = v; lsSet('rt-' + k, v); renderRate(); });
+  seg('range'); seg('smooth'); seg('unit');
+  $('#png-rt').addEventListener('click', () => savePNG({
+    name: 'daily-change-' + ST.code + '-' + RT.range, title: 'Daily storage change by calendar day · ' + cname(ST.code), sub: $('#rt-sub').textContent.replace(/^[^·]*· /, '') + ' · ' + rtU(),
+    blocks: [{el: $('#rt-chart'), keyEl: $('#rt-key')}], foot: srcLine('. Net change = injection minus withdrawal; shaded: 22 Dec–6 Jan'),
+  }));
+  $('#dl-rt').addEventListener('click', () => {
+    const code = ST.code, X = rtStats(code), G = X.groups, ks = ['3', '5', 'all'].filter(k => G[k]);
+    const head = ['day'].concat(ks.map(k => 'avg_' + (k === 'all' ? 'all' : k + 'y') + '_' + (RT.unit === 'pp' ? 'pp_d' : 'gwh_d')), ['winter_' + wLabel(X.Yr).replace('/', '_')], X.past.map(Y => 'winter_' + wLabel(Y).replace('/', '_')));
+    const out = [head];
+    for (const md of RT_MD) {
+      const avg = ys => { let sm = 0, k = 0; for (const Y of ys) { const v = rtVal(code, rtDate(Y, md)); if (ok(v)) { sm += v; k++; } } return k ? sm / k : null; };
+      const dn = rtDate(X.Yr, md);
+      out.push([md].concat(ks.map(k => avg(G[k].ys)), [dn <= ST.date ? rtVal(code, dn) : null], X.past.map(Y => rtVal(code, rtDate(Y, md)))));
+    }
+    saveCSV('daily-change-' + code + '-' + (RT.smooth === '7' ? '7d' : 'daily') + '-' + RT.unit + '.csv', out);
+  });
+}
+
 /* ---------- LNG terminals ---------- */
 let TM = null;   // lng_terminals.json
 const TMS = {code: null, preset: lsGet('tm-preset', '1y'), pin: null, pinFor: null, all: false};
@@ -2357,12 +2505,12 @@ $('#png-hist').addEventListener('click', () => savePNG({
 function selectCountry(code, scroll) {
   if (!S.series[code]) return;
   ST.code = code; lsSet('code', code);
-  renderChips(); renderTable(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderTerms(); renderHist();
+  renderChips(); renderTable(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderHist();
   if (scroll) $('#season').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 function renderAll() {
   if (!S) return;
-  renderKpis(); renderSnapView(); renderInsights(); renderTable(); renderWinter(); renderOutlook(); renderProj(); renderChips(); renderSeason(); renderDemand(); renderFlows(); renderTerms(); renderHist();
+  renderKpis(); renderSnapView(); renderInsights(); renderTable(); renderWinter(); renderOutlook(); renderProj(); renderChips(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderHist();
 }
 let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderAll, 150); });
@@ -2390,7 +2538,7 @@ async function boot() {
   if (!CO.some(c => c.code === ST.code)) ST.code = CO[0].code;
   FIRST = S.meta.display_from > S.start ? S.meta.display_from : S.start;
   LAST = END;
-  ['#snap', '#ins-panel', '#tbl', '#winter', '#outlook', '#season', '#flows', '#hist'].forEach(id => { $(id).hidden = false; });
+  ['#snap', '#ins-panel', '#tbl', '#winter', '#outlook', '#season', '#flows', '#rate', '#hist'].forEach(id => { $(id).hidden = false; });
   if (TM) $('#terms').hidden = false;
   if (DM) $('#dem').hidden = false;
   else document.querySelectorAll('#s-metric [data-v="demE"], #h-metric [data-v="demE"]').forEach(b => b.remove());
@@ -2404,6 +2552,7 @@ async function boot() {
   segInit('#h-metric', ST.hKey, v => { ST.hKey = v; lsSet('h-key', v); renderHist(); });
   segInit('#s-axis', ST.axis, v => { ST.axis = v; lsSet('s-axis', v); ST.years = null; renderSeason(); });
   segInit('#ol-n', String(OL.n), v => { OL.n = +v; lsSet('ol-n', OL.n); renderOutlook(); });
+  initRate();
   renderMeta(); initDate(); initHist(); renderChips();
   setDate(LAST);
   renderHist();
