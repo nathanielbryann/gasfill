@@ -385,7 +385,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
       <span class="lbl">Show</span><div class="chips" id="rt-show"></div>
     </div>
     <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
-      <div class="seg seg-sm" id="rt-range" role="group" aria-label="Days shown"><button type="button" data-v="hol">15 Dec–31 Jan</button><button type="button" data-v="win">Oct–Mar</button></div>
+      <div class="seg seg-sm" id="rt-range" role="group" aria-label="Days shown"><button type="button" data-v="hol">1 Dec–31 Jan</button><button type="button" data-v="win">Oct–Mar</button></div>
       <div class="seg seg-sm" id="rt-smooth" role="group" aria-label="Smoothing"><button type="button" data-v="1">Daily</button><button type="button" data-v="7">7-day average</button></div>
       <div class="seg seg-sm" id="rt-unit" role="group" aria-label="Unit"><button type="button" data-v="gwh">GWh/d</button><button type="button" data-v="pp">% of capacity per day</button></div>
     </div>
@@ -2173,7 +2173,7 @@ function renderRate() {
       else tiles.push([wLabel(X.Yr), '–', 'the comparison starts on 1 Dec']); } }
   $('#rt-kpis').innerHTML = tiles.map(([l, v, s2]) => '<div class="kpi"><span class="l">' + esc(l) + '</span><span class="v">' + v + '</span><span class="s">' + esc(s2) + '</span></div>').join('');
   // chart
-  const MD = RT.range === 'hol' ? RT_MD.slice(RT_MD.indexOf('12-15'), RT_MD.indexOf('01-31') + 1) : RT_MD, N = MD.length;
+  const MD = RT.range === 'hol' ? RT_MD.slice(RT_MD.indexOf('12-01'), RT_MD.indexOf('01-31') + 1) : RT_MD, N = MD.length;
   const avgLine = ys => MD.map(md => { let sm = 0, k = 0; for (const Y of ys) { const v = rtVal(code, rtDate(Y, md)); if (ok(v)) { sm += v; k++; } } return k ? sm / k : null; });
   const series = [], lines = {};
   if (on.has('each')) for (const Y of X.past) series.push({name: wLabel(Y), vals: MD.map(md => rtVal(code, rtDate(Y, md))), color: 'var(--line-strong)', width: 1, noDot: true});
