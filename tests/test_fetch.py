@@ -122,13 +122,14 @@ def test_jsonstat():
 def test_projections_check():
     import check_projections as cp
     ok = {"sources": [{"id": "a", "org": "X", "title": "T", "url": "u", "published": "2026-11", "status": "draft",
-                       "series": [{"region": "EU", "scenario": "Base", "base": True, "unit": "%", "points": [["2027-03-31", 25]]}]}]}
+                       "series": [{"region": "EU", "scenario": "Base", "case": "base", "unit": "%", "points": [["2027-03-31", 25]]}]}]}
     assert cp.check(ok) == []
     bad = json.loads(json.dumps(ok))
-    bad["sources"][0]["series"].append({"region": "EU", "scenario": "B2", "base": True, "unit": "%", "points": [["2027-03-31", 120]]})
+    bad["sources"][0]["series"].append({"region": "EU", "scenario": "B2", "case": "base", "unit": "%", "points": [["2027-03-31", 120]]})
+    bad["sources"][0]["series"].append({"region": "EU", "scenario": "B3", "case": "rosy", "unit": "%", "points": [["2027-03-31", 20]]})
     bad["sources"][0]["published"] = "Nov 2026"
     errs = cp.check(bad)
-    assert any("published" in e for e in errs) and any("outside 0-100" in e for e in errs) and any("base cases" in e for e in errs), errs
+    assert any("published" in e for e in errs) and any("outside 0-100" in e for e in errs) and any("base cases" in e for e in errs) and any("case must be" in e for e in errs), errs
     print("projections check ok")
 
 

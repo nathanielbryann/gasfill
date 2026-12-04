@@ -2,8 +2,8 @@
 
 Projections are added via chat with Claude: Claude extracts the values from a link, PDF or
 screenshot, Nathaniel checks them, and they are saved here. This script catches the mistakes that
-would break or mislead the page: missing fields, bad dates, unknown units, more than one base case
-per region in an edition, or % values outside 0-100.
+would break or mislead the page: missing fields, bad dates, unknown units or cases (base, optimistic,
+conservative), more than one base case per region in an edition, or % values outside 0-100.
 
     python scripts/check_projections.py            # exit 1 if anything is wrong
 """
@@ -18,6 +18,7 @@ DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MONTH = re.compile(r"^\d{4}-\d{2}$")
 UNITS = {"%", "bcm", "TWh"}
 READS = {"text", "table", "chart", "own"}
+CASES = {"base", "optimistic", "conservative"}
 
 
 def check(doc):
@@ -57,7 +58,9 @@ def check(doc):
                 errs.append(f"{w2}: read must be one of {sorted(READS)}")
             if x.get("region") == "NWE" and x.get("unit") != "%":
                 errs.append(f"{w2}: NWE has no capacity on Gasfill, so give it in %")
-            if x.get("base"):
+            if x.get("case") not in CASES:
+                errs.append(f"{w2}: case must be one of {sorted(CASES)}")
+            if x.get("case") == "base":
                 bases[x.get("region")] = bases.get(x.get("region"), 0) + 1
             last = ""
             for p in x.get("points") or []:

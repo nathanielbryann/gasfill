@@ -302,11 +302,9 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <p class="map-note" style="margin:0 0 12px;max-width:none">End-of-winter EU storage projections from other organisations, against the actual level and Gasfill's what-if range. To add one, send Claude a link, PDF or screenshot in chat; it is checked with you and saved here.</p>
     <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
       <span class="lbl">Published</span>
-      <div class="seg seg-sm" id="pj-since" role="group" aria-label="Published within"><button type="button" data-v="1">1M</button><button type="button" data-v="3">3M</button><button type="button" data-v="6">6M</button><button type="button" data-v="12">12M</button><button type="button" data-v="all">All</button></div>
-      <div class="seg seg-sm" id="pj-scen" role="group" aria-label="Other scenarios"><button type="button" data-v="show">All scenarios</button><button type="button" data-v="hide">Base cases only</button></div>
-      <div class="seg seg-sm" id="pj-drafts" role="group" aria-label="Drafts"><button type="button" data-v="yes">Incl. drafts</button><button type="button" data-v="no">Approved only</button></div>
-      <div class="seg seg-sm" id="pj-range" role="group" aria-label="Chart range"><button type="button" data-v="apr">Oct–Apr</button><button type="button" data-v="jun">Oct–Jun</button></div>
-      <div class="seg seg-sm" id="pj-my" role="group" aria-label="My case" hidden></div>
+      <div class="seg seg-sm" id="pj-since" role="group" aria-label="Published within"><button type="button" data-v="1">1M</button><button type="button" data-v="2">2M</button><button type="button" data-v="3">3M</button><button type="button" data-v="all">All</button></div>
+      <span class="lbl">Show</span>
+      <div class="seg seg-sm" id="pj-show" role="group" aria-label="Cases"><button type="button" data-v="all">All cases</button><button type="button" data-v="base">● Base</button><button type="button" data-v="optimistic">▲ Optimistic</button><button type="button" data-v="conservative">▼ Conservative</button></div>
     </div>
     <div class="kpis" id="pj-kpis"></div>
     <div class="key" id="pj-key"></div>
@@ -421,7 +419,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
       <li><b>Winter outlook:</b> starts from the chosen day's fill level and adds, day by day, the change in storage of the same calendar days in each past year (gas in storage change divided by that year's working gas volume, so capacity changes don't distort it), kept between 0% and 100%. Each past year gives one path; the chart shows them all, their median and range. From April to September it becomes a refill outlook to 1 December. It is a what-if on past patterns, not a forecast: it doesn't know this winter's weather, prices or LNG supply, and a nearly empty store can't withdraw as fast as a full one.</li>
       <li><b>Injection &amp; withdrawal:</b> injection and withdrawal are AGSI+ daily flows (GWh/d); net flow is injection minus withdrawal. <i>Days left at this pace</i> divides gas in storage (or the gap to 30% or 90%) by the last 7 days' average net flow, so it assumes that pace holds. <i>Cumulative since the season started</i> is the change in gas in storage since the end of 30 September (withdrawal season) or 31 March (injection season), in TWh. A season starts on the first day of a 14-day run in which the centred 7-day average net flow keeps the same sign, searched from the winter low (injection) or the autumn peak (withdrawal), so a short mild spell mid-winter doesn't count. Season totals add up daily injection (April–September) or withdrawal (October–March), so they are gross flows.</li>
       <li><b>Winter so far:</b> compares the change in gas in storage since the chosen start (end of 30 September, end of 31 October, or the day before the country's withdrawal season began) with the same calendar days in each past winter since 2016, as a share of each year's capacity; rank 1 is the biggest drop. <i>Pace vs normal</i> compares the average net flow over those days with the five previous winters. <i>Tracking like</i> starts the winter outlook from the chosen start and names the past winters whose paths stayed closest to what actually happened (smallest average gap). <i>Milestones</i> come from the outlook run from the chosen day, plus a straight-line projection at the last 7 days' pace. Germany's 30% on 1 February is the national rule for winter 2026/27 (Gasspeicherfüllstandsverordnung, in force until 31 March 2027).</li>
-      <li><b>Projections:</b> values from other organisations' reports, added via chat with Claude and kept in <code>data/projections.json</code> with the publication date, the scenario, where in the report each value was read (text, table or chart) and whether it is still a draft. Values given in bcm are converted with the source's own storage capacity when it states one (otherwise 10.55 TWh per bcm and the AGSI+ working gas volume); TWh with the AGSI+ working gas volume. The average and median use each organisation's base case only, from its latest edition in the selected period; stress scenarios are shown but not averaged. <i>Gasfill what-if</i> is the winter outlook above: today's level plus each past winter's day-by-day changes. Paywalled projections are shown as reported in the press and marked as such.</li>
+      <li><b>Projections:</b> values from other organisations' reports, added via chat with Claude and kept in <code>data/projections.json</code> with the publication date, the scenario, where in the report each value was read (text, table or chart) and whether it is still a draft. Values given in bcm are converted with the source's own storage capacity when it states one (otherwise 10.55 TWh per bcm and the AGSI+ working gas volume); TWh with the AGSI+ working gas volume. Every scenario is filed as base, optimistic (lower demand or more supply than the base case) or conservative (higher demand, less supply or disruption), following the source's own assumptions. Each case's average and median take one value per organisation (the mean of its scenarios in that case) from its latest edition in the selected period; drafts are included and marked in the table. <i>Gasfill what-if</i> is the winter outlook above: today's level plus each past winter's day-by-day changes. Paywalled projections are shown as reported in the press and marked as such.</li>
       <li><b>Demand:</b> <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_cb_gasm/default/table" target="_blank" rel="noopener">Eurostat nrg_cb_gasm</a>, monthly inland consumption of natural gas (code IC_CAL_MG, TJ on a gross calorific value basis, shown in TWh), published about two to three months late; recent months are often provisional. <i>Share of a year's demand</i> is gas in storage divided by demand in the 12 complete months before that day (or the latest 12 Eurostat has). The <i>AGSI reference</i> version uses the yearly consumption figure that AGSI+ itself publishes for each country (the basis of the EU rule's alternative target of 35% of annual consumption); it is a reported reference, not measured demand. <i>Weeks of winter demand</i> divides gas in storage by the average daily demand of the latest Dec–Feb before that day; it is not how long storage lasts, because production, pipeline imports and LNG keep flowing. <i>Storage's share of winter demand</i> is a month's net withdrawal (AGSI+) divided by that month's demand.</li>
       <li><b>LNG terminals:</b> <a href="https://alsi.gie.eu" target="_blank" rel="noopener">GIE ALSI</a> data for every LNG terminal in the EU since 2021, as ALSI lists them. The EU view adds them up by country (the seven largest by capacity, the rest as "Other"); its total can differ slightly from ALSI's own EU figure when an operator reports late. When a terminal changes operator, ALSI lists it twice; the charts join the two into one terminal. <i>Use of capacity</i> is the 7-day average send-out divided by the terminal's declared total reference send-out (DTRS), the capacity the operator declares. <i>Spare</i> is capacity minus send-out: how much more a country could regasify if cargoes arrived; it says nothing about whether cargoes are available. <i>Tank level</i> is LNG in tanks against the declared maximum inventory (DTMI). A terminal counts as idle when its 7-day send-out is below 5% of capacity. Terminals with no data in the last 30 days are left out.</li>
       <li><b>What stands out:</b> automatic notes for the chosen day: records for the calendar day across all years in the data, streaks outside the 5-year range, the fastest 7-day changes for that week of the year, the filling target, the season's peak, TTF and LNG send-out.</li>
@@ -995,17 +993,19 @@ $('#dl-season').addEventListener('click', () => {
 
 /* ---------- projections from other organisations (projections.json, added via chat with Claude) ---------- */
 let PJ = null;
-const PJS = {region: null, since: lsGet('pj-since', 'all'), drafts: lsGet('pj-drafts', 'yes'), scen: lsGet('pj-scen', 'show'), range: lsGet('pj-range', 'apr'), myCase: lsGet('pj-my', 'Base')};
-const MYCOL = {Base: '#00457A', Optimistic: '#10CE75', Conservative: '#A5A5A5'};   // own cases, same colours as Forecast Tracker
-const RNAME = {EU: 'EU', NWE: 'Northwest Europe'};
+const PJS = {region: 'EU', since: ['1', '2', '3', 'all'].includes(String(lsGet('pj-since', 'all'))) ? String(lsGet('pj-since', 'all')) : 'all', show: lsGet('pj-show', 'all')};
+const CASES = ['base', 'optimistic', 'conservative'];
+const CASE_NAME = {base: 'Base', optimistic: 'Optimistic', conservative: 'Conservative'};
+const CASE_COL = {base: 'var(--ink)', optimistic: '#10CE75', conservative: '#A5A5A5'};    // case averages; base black, others as in Forecast Tracker
+const MYCOL = {base: '#00457A', optimistic: '#10CE75', conservative: '#A5A5A5'};           // own projection, same colours as Forecast Tracker
+const CASE_MARK = {base: '●', optimistic: '▲', conservative: '▼'};
 const pjOrg = s => s.mine ? 'My projection' : (s.short || s.org);
-const pjName = r => RNAME[r] || (CM[r] ? CM[r].name : (CNAME[r] || r));
 const pjPubDay = p => p.length === 7 ? p + '-15' : p;   // a month-only publication date counts as mid-month
 const fmtPub = p => p.length === 7 ? MON[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4) : fmtDay(p);
 function fmtAge(p) { const n = daysBetween(pjPubDay(p), LAST); return n < 0 ? 'new' : n < 45 ? n + ' d ago' : Math.round(n / 30.4) + ' mo ago'; }
-function pjWinter(d) {   // the winter a date belongs to (Jul–Jun), with the chart window
+function pjWinter(d) {   // the winter a date belongs to (Jul–Jun) and the chart window, 1 Oct to 30 Apr
   const y = +d.slice(0, 4), m = +d.slice(5, 7), y0 = m >= 7 ? y : y - 1;
-  return {y0, x0: y0 + '-10-01', eow: (y0 + 1) + '-03-31', x1: (y0 + 1) + (PJS.range === 'jun' ? '-06-30' : '-04-30'), label: y0 + '/' + String(y0 + 1).slice(2)};
+  return {y0, x0: y0 + '-10-01', eow: (y0 + 1) + '-03-31', x1: (y0 + 1) + '-04-30', label: y0 + '/' + String(y0 + 1).slice(2)};
 }
 function pjWgv(region, date) { if (!S.series[region]) return null; const dd = date > LAST ? LAST : date, k = lastWith(region, 'wgv', dd) || lastWith(region, 'wgv', LAST); return k ? val(region, 'wgv', k) : null; }
 function pjPct(src, ser, v, date) {   // any unit -> % of working gas volume
@@ -1022,27 +1022,35 @@ function pjAt(src, ser, d) {   // % at day d: a single point within 5 days, or l
   for (let i = 1; i < P.length; i++) if (P[i - 1][0] <= d && d <= P[i][0]) { const a = daysBetween(P[i - 1][0], d), b = daysBetween(P[i - 1][0], P[i][0]); return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * a / b; }
   return null;
 }
-function pjEditions(region, W) {   // per organisation, its latest edition in the window that covers this winter (own projection kept apart)
+function pjEditions(region, W) {   // per organisation, its latest edition in the period that covers this winter (drafts included)
   const cut = PJS.since === 'all' ? '' : addDays(LAST, -Math.round(30.44 * +PJS.since)), by = new Map();
   for (const s of PJ.sources) {
-    if (PJS.drafts !== 'yes' && s.status !== 'approved') continue;
     if (cut && pjPubDay(s.published) < cut) continue;
-    const ser = s.series.filter(x => x.region === region && x.points.some(p => p[0] >= W.x0 && p[0] <= (+W.eow.slice(0, 4)) + '-06-30'));
+    const ser = s.series.filter(x => x.region === region && x.points.some(p => p[0] >= W.x0 && p[0] <= W.x1));
     if (!ser.length) continue;
     const key = s.mine ? '\u0000mine' : s.org, cur = by.get(key);
-    if (!cur || pjPubDay(s.published) > pjPubDay(cur.s.published)) by.set(key, {s, ser: ser.slice().sort((a, b) => (b.base ? 1 : 0) - (a.base ? 1 : 0))});
+    if (!cur || pjPubDay(s.published) > pjPubDay(cur.s.published)) by.set(key, {s, ser});
   }
   return [...by.values()].sort((a, b) => (a.s.mine ? 1 : 0) - (b.s.mine ? 1 : 0) || (pjPubDay(b.s.published) < pjPubDay(a.s.published) ? -1 : 1));
 }
 function pjOrgColours() { const m = new Map(); for (const s of PJ.sources) if (!s.mine && !m.has(s.org)) m.set(s.org, 'var(--s' + Math.min(8, m.size + 1) + ')'); return m; }
 const pjMedian = xs => { const a = xs.slice().sort((p, q) => p - q), n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; };
-function pjRegions() {
-  const rs = []; for (const s of PJ.sources) for (const x of s.series) if (!rs.includes(x.region)) rs.push(x.region);
-  const order = ['EU'].concat(CO.map(c => c.code));
-  return rs.sort((a, b) => (order.includes(a) ? order.indexOf(a) : 50) - (order.includes(b) ? order.indexOf(b) : 50) || (a < b ? -1 : 1));
+function pjCaseStats(rows, c) {   // one value per organisation (the mean of its scenarios in this case), then average, median and range
+  const per = new Map();
+  for (const r of rows) if (!r.e.s.mine && r.x.case === c && r.x.in_avg !== false && ok(r.v)) { const k = r.e.s.org; if (!per.has(k)) per.set(k, []); per.get(k).push(r.v); }
+  const xs = [...per.entries()].map(([k, a]) => ({org: k, v: a.reduce((p, q) => p + q, 0) / a.length}));
+  if (!xs.length) return null;
+  const vs = xs.map(q => q.v), lo = xs.reduce((a, b) => b.v < a.v ? b : a), hi = xs.reduce((a, b) => b.v > a.v ? b : a);
+  return {n: xs.length, avg: vs.reduce((p, q) => p + q, 0) / vs.length, med: pjMedian(vs), lo, hi};
+}
+function pjMarker(c, x, y, r, fill, stroke) {
+  x = +x; y = +y;
+  if (c === 'base') return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"';
+  const s = r * 1.25, up = c === 'optimistic', f = v => v.toFixed(1), d = up ? 'M' + f(x) + ',' + f(y - s) + 'L' + f(x + s) + ',' + f(y + s * 0.75) + 'L' + f(x - s) + ',' + f(y + s * 0.75) + 'Z' : 'M' + f(x) + ',' + f(y + s) + 'L' + f(x + s) + ',' + f(y - s * 0.75) + 'L' + f(x - s) + ',' + f(y - s * 0.75) + 'Z';
+  return '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2" stroke-linejoin="round"';
 }
 function pjPlot(box, o) {
-  const W0 = Math.max(320, box.clientWidth || 640), H = o.H, padL = 46, padR = 64, padT = 18, padB = 26;
+  const W0 = Math.max(320, box.clientWidth || 640), H = o.H, padL = 46, padR = 118, padT = 18, padB = 26;
   const n = daysBetween(o.x0, o.x1) + 1, iw = W0 - padL - padR, ih = H - padT - padB, xd = d => padL + daysBetween(o.x0, d) / (n - 1) * iw;
   let hi = Math.max(40, ...o.ymax.filter(ok)); const step = niceStep(hi, 5); hi = Math.min(100, Math.ceil(hi / step) * step);
   const y = v => padT + (hi - Math.max(0, Math.min(hi, v))) / hi * ih;
@@ -1050,18 +1058,21 @@ function pjPlot(box, o) {
   for (let t = 0; t <= hi + 1e-9; t += step) { const yy = y(t).toFixed(1); s += '<line x1="' + padL + '" x2="' + (W0 - padR) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line)"/><text x="' + (padL - 8) + '" y="' + (+yy + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + t + '</text>'; }
   s += '<text x="' + (padL - 8) + '" y="' + (padT - 6) + '" text-anchor="end" font-size="11" fill="var(--muted)">%</text>';
   for (let d = o.x0; d <= o.x1; d = addDays(d, 1)) if (d.slice(8) === '01') { const tx = xd(d); s += '<line x1="' + tx.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y1="' + (H - padB) + '" y2="' + (H - padB + 4) + '" stroke="var(--line-strong)"/><text x="' + (tx + 3).toFixed(1) + '" y="' + (H - 8) + '" font-size="11" fill="var(--muted)">' + MON[+d.slice(5, 7) - 1] + (d.slice(5, 7) === '01' ? ' ' + d.slice(2, 4) : '') + '</text>'; }
-  const ex = xd(o.eow); s += '<line x1="' + ex.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y1="' + padT + '" y2="' + (H - padB) + '" stroke="var(--line-strong)" stroke-dasharray="3 3"/><text x="' + (ex + 4).toFixed(1) + '" y="' + (padT + 10) + '" font-size="11" fill="var(--muted)">' + fmtDM(o.eow) + '</text>';
+  const ex = xd(o.eow); s += '<line x1="' + ex.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y1="' + padT + '" y2="' + (H - padB) + '" stroke="var(--line-strong)" stroke-dasharray="3 3"/><text x="' + (ex - 4).toFixed(1) + '" y="' + (padT + 10) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + fmtDM(o.eow) + '</text>';
   if (o.band) { let a = '', b = ''; o.band.days.forEach((d, i) => { a += (i ? 'L' : 'M') + xd(d).toFixed(1) + ',' + y(o.band.hi[i]).toFixed(1); }); for (let i = o.band.days.length - 1; i >= 0; i--) b += 'L' + xd(o.band.days[i]).toFixed(1) + ',' + y(o.band.lo[i]).toFixed(1); s += '<path d="' + a + b + 'Z" fill="var(--band)"/>'; }
   const line = (P, c, w, op) => { const Q = P.filter(p => p[0] >= o.x0 && p[0] <= o.x1); if (Q.length < 2) return ''; return '<path d="' + Q.map((p, i) => (i ? 'L' : 'M') + xd(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join('') + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"' + (op < 1 ? ' opacity="' + op + '"' : '') + '/>'; };
   if (o.actual.length > 1) s += line(o.actual, 'var(--muted)', 3, 1);
   for (const L of o.lines) s += line(L.P, L.c, L.w, L.op);
-  if (ok(o.avg)) { s += '<line x1="' + (ex - 9).toFixed(1) + '" x2="' + (ex + 9).toFixed(1) + '" y1="' + y(o.avg).toFixed(1) + '" y2="' + y(o.avg).toFixed(1) + '" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><text x="' + (ex + 13).toFixed(1) + '" y="' + (y(o.avg) + 4).toFixed(1) + '" font-size="11.5" font-weight="700" fill="var(--ink)">avg ' + fmtN(o.avg, 0) + '%</text>'; }
-  for (const M of o.marks) { if (M.d < o.x0 || M.d > o.x1) continue; const cx = xd(M.d).toFixed(1), cy = y(M.v).toFixed(1);
-    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (M.base ? 5.5 : 4.5) + '" fill="' + (M.base ? M.c : 'var(--surface)') + '" stroke="' + (M.base ? 'var(--surface)' : M.c) + '" stroke-width="2"><title>' + esc(M.t) + '</title></circle>'; }
+  // case averages at 31 March: a short bar each, labels pushed apart so they never overlap
+  const labs = o.avgs.map(a => ({...a, ly: y(a.v) + 4})).sort((p, q) => p.ly - q.ly);
+  for (let i = 1; i < labs.length; i++) if (labs[i].ly - labs[i - 1].ly < 13) labs[i].ly = labs[i - 1].ly + 13;
+  for (const a of labs) s += '<line x1="' + (ex - 10).toFixed(1) + '" x2="' + (ex + 10).toFixed(1) + '" y1="' + y(a.v).toFixed(1) + '" y2="' + y(a.v).toFixed(1) + '" stroke="' + a.c + '" stroke-width="4" stroke-linecap="round"/>' +
+    '<text x="' + (ex + 14).toFixed(1) + '" y="' + a.ly.toFixed(1) + '" font-size="11.5" font-weight="700" fill="var(--ink)">' + esc(a.label) + ' ' + fmtN(a.v, 0) + '%</text>';
+  for (const M of o.marks) { if (M.d < o.x0 || M.d > o.x1) continue; s += pjMarker(M.case, xd(M.d).toFixed(1), y(M.v).toFixed(1), 5, M.c, 'var(--surface)') + '><title>' + esc(M.t) + '</title>' + (M.case === 'base' ? '</circle>' : '</path>'); }
   s += '<line class="xh" x1="0" x2="0" y1="' + padT + '" y2="' + (H - padB) + '" stroke="var(--ink-2)" visibility="hidden" pointer-events="none"/>';
   s += '<rect class="hit" x="' + padL + '" y="' + padT + '" width="' + iw + '" height="' + ih + '" fill="transparent"/></svg><div class="tip"></div>';
   box.innerHTML = s;
-  const svg = box.querySelector('svg'), hit = box.querySelector('.hit'); svg.querySelectorAll('circle').forEach(c => svg.appendChild(c));   // markers above the hover layer
+  const svg = box.querySelector('svg'), hit = box.querySelector('.hit'); svg.querySelectorAll('circle, path[stroke-linejoin="round"][fill^="var(--s"]').forEach(c => svg.appendChild(c));   // markers above the hover layer
   const xh = box.querySelector('.xh'), tip = box.querySelector('.tip');
   hit.addEventListener('pointermove', e => {
     const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - box.getBoundingClientRect().left - padL) / iw * (n - 1)))), d = addDays(o.x0, i), xx = xd(d);
@@ -1073,86 +1084,89 @@ function pjPlot(box, o) {
 }
 function renderProj() {
   if (!S || !PJ) return;
-  PJS.region = 'EU';   // Europe only (EU total)
-  const region = PJS.region, W = pjWinter(LAST), hasA = !!S.series[region] && !!CM[region];
+  const region = PJS.region, W = pjWinter(LAST), hasA = !!S.series[region];
   const eds = pjEditions(region, W), others = eds.filter(e => !e.s.mine), mine = eds.find(e => e.s.mine), col = pjOrgColours();
-  // own projection: one case at a time
-  const myCases = mine ? mine.ser.map(x => x.scenario) : [];
-  $('#pj-my').hidden = !mine;
-  if (mine) { if (!myCases.includes(PJS.myCase)) PJS.myCase = myCases[0]; $('#pj-my').innerHTML = myCases.map(c => '<button type="button" data-v="' + esc(c) + '" aria-pressed="' + (c === PJS.myCase) + '">My ' + esc(c.toLowerCase()) + '</button>').join(''); $('#pj-my').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { PJS.myCase = b.dataset.v; lsSet('pj-my', PJS.myCase); renderProj(); })); }
-  const myColour = c => MYCOL[c] || 'var(--accent)';
-  // end-of-winter values
+  const shown = c => PJS.show === 'all' || PJS.show === c;
   const rows = [];
-  for (const e of eds) for (const x of e.ser) { if (e.s.mine && x.scenario !== PJS.myCase) continue; rows.push({e, x, v: pjAt(e.s, x, W.eow), c: e.s.mine ? myColour(x.scenario) : col.get(e.s.org)}); }
-  const baseV = rows.filter(r => !r.e.s.mine && r.x.base && ok(r.v)).map(r => r.v);
-  const avg = baseV.length ? baseV.reduce((a, b) => a + b, 0) / baseV.length : null, md = pjMedian(baseV);
+  for (const e of eds) for (const x of e.ser) rows.push({e, x, v: pjAt(e.s, x, W.eow), c: e.s.mine ? MYCOL[x.case] : col.get(e.s.org)});
+  const ST3 = Object.fromEntries(CASES.map(c => [c, pjCaseStats(rows, c)])), base = ST3.base;
   const R = hasA && LAST >= W.x0 && LAST < W.eow ? outlook(region, LAST, 10, {kind: 'winter', end: W.eow}) : null;
   const wiMed = R ? R.med[R.n] : null;
   const lastA = hasA ? reportedDay(region, LAST) : null, aNow = lastA ? val(region, 'full', lastA) : null;
-  $('#pj-sub').textContent = pjName(region) + ' · winter ' + W.label + ' · ' + others.length + ' organisation' + (others.length === 1 ? '' : 's') + (mine ? ' + your own' : '');
-  ['since', 'drafts', 'scen', 'range'].forEach(k => $('#pj-' + k).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(PJS[k]) ? 'true' : 'false')));
-  const lo = baseV.length ? Math.min(...baseV) : null, hiV = baseV.length ? Math.max(...baseV) : null;
-  const who = v => rows.filter(r => !r.e.s.mine && r.x.base && r.v === v).map(r => pjOrg(r.e.s)).join(', ');
-  const stress = rows.filter(r => !r.e.s.mine && !r.x.base && ok(r.v)).sort((a, b) => a.v - b.v)[0];
+  $('#pj-sub').textContent = 'EU · winter ' + W.label + ' · ' + others.length + ' organisation' + (others.length === 1 ? '' : 's') + (mine ? ' + your own' : '');
+  ['since', 'show'].forEach(k => $('#pj-' + k).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(PJS[k]) ? 'true' : 'false')));
+  const caseTile = c => { const q = ST3[c];
+    return [CASE_MARK[c] + ' ' + CASE_NAME[c], q ? fmtN(q.avg, 1) + '<small>% avg</small>' : '–',
+      q ? fmtDM(W.eow) + ' · ' + (q.n > 1 ? 'median ' + fmtN(q.med, 1) + '% · ' + q.n + ' organisations · ' + fmtN(q.lo.v, 0) + '% (' + pjOrg(PJ.sources.find(s => s.org === q.lo.org)) + ') to ' + fmtN(q.hi.v, 0) + '% (' + pjOrg(PJ.sources.find(s => s.org === q.hi.org)) + ')' : 'one organisation (' + pjOrg(PJ.sources.find(s => s.org === q.lo.org)) + ')') : 'none in this period']; };
   $('#pj-kpis').innerHTML = [
-    ['Now', ok(aNow) ? fmtN(aNow, 1) + '<small>%</small>' : '–', ok(aNow) ? pjName(region) + ', ' + fmtDay(lastA) : 'no actual data for this region on Gasfill'],
-    ['Base cases, ' + fmtDM(W.eow), ok(avg) ? fmtN(avg, 1) + '<small>% avg</small>' : '–', baseV.length > 1 ? 'median ' + fmtN(md, 1) + '% · ' + baseV.length + ' base cases · range ' + fmtN(lo, 0) + '% (' + who(lo) + ') to ' + fmtN(hiV, 0) + '% (' + who(hiV) + ')' : baseV.length ? 'one base case (' + who(lo) + ')' : 'no base case in this selection'],
-    ['Gasfill what-if, ' + fmtDM(W.eow), ok(wiMed) ? fmtN(wiMed, 1) + '<small>% median</small>' : '–', R ? 'today\'s level with each of the last ' + R.paths.length + ' winters\' changes · range ' + fmtN(R.lo[R.n], 0) + '–' + fmtN(R.hi[R.n], 0) + '%' : (hasA ? 'available from 1 Oct to 31 Mar' : 'needs actual data')],
-    ['Lowest stress case', stress ? fmtN(stress.v, 1) + '<small>%</small>' : '–', stress ? pjOrg(stress.e.s) + ': ' + stress.x.scenario : 'none in this selection'],
+    ['Now', ok(aNow) ? fmtN(aNow, 1) + '<small>%</small>' : '–', ok(aNow) ? 'EU, ' + fmtDay(lastA) : ''],
+    caseTile('base'), caseTile('optimistic'), caseTile('conservative'),
+    ['Gasfill what-if', ok(wiMed) ? fmtN(wiMed, 1) + '<small>% median</small>' : '–', R ? fmtDM(W.eow) + ' · today\'s level with each of the last ' + R.paths.length + ' winters\' changes · range ' + fmtN(R.lo[R.n], 0) + '–' + fmtN(R.hi[R.n], 0) + '%' : 'available from 1 Oct to 31 Mar'],
   ].map(([l, v, s2]) => '<div class="kpi"><span class="l">' + esc(l) + '</span><span class="v">' + v + '</span><span class="s">' + esc(s2) + '</span></div>').join('');
   // chart
   const actual = []; if (hasA) for (let d = W.x0; d <= (LAST < W.x1 ? LAST : W.x1); d = addDays(d, 1)) { const v = val(region, 'full', d); if (ok(v)) actual.push([d, v]); }
   const lines = [], marks = [], ymax = actual.map(p => p[1]);
   for (const r of rows) {
+    if (!shown(r.x.case)) continue;
     const P = pjPts(r.e.s, r.x); P.forEach(p => ymax.push(p[1]));
-    const showS = r.x.base || r.e.s.mine || PJS.scen === 'show';
-    if (!showS) continue;
-    const tt = pjOrg(r.e.s) + ' · ' + r.x.scenario + (r.x.base ? ' (base)' : '') + ' · published ' + fmtPub(r.e.s.published) + (r.e.s.status === 'draft' ? ' · draft' : '');
-    if (P.length > 1) lines.push({P, c: r.c, w: r.e.s.mine ? 3.5 : r.x.base ? 2 : 1.25, op: r.x.base || r.e.s.mine ? 1 : 0.55});
-    else if (P.length === 1) marks.push({d: P[0][0], v: P[0][1], c: r.c, base: r.x.base || r.e.s.mine, t: tt + ': ' + (r.x.qual || '') + fmtN(P[0][1], 1) + '%'});
+    const tt = pjOrg(r.e.s) + ' · ' + CASE_NAME[r.x.case] + ': ' + r.x.scenario + ' · published ' + fmtPub(r.e.s.published) + (r.e.s.status === 'draft' ? ' · draft' : '');
+    if (P.length > 1) lines.push({P, c: r.c, w: r.e.s.mine ? 3.5 : r.x.case === 'base' ? 2 : 1.25, op: r.x.case === 'base' || r.e.s.mine ? 1 : 0.6});
+    else if (P.length === 1) marks.push({d: P[0][0], v: P[0][1], c: r.c, case: r.x.case, t: tt + ': ' + (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(P[0][1], 1) + '%'});
   }
-  marks.sort((a, b) => (a.base ? 1 : 0) - (b.base ? 1 : 0));
+  marks.sort((a, b) => (a.case === 'base' ? 1 : 0) - (b.case === 'base' ? 1 : 0));
+  const avgs = CASES.filter(c => shown(c) && ST3[c]).map(c => ({v: ST3[c].avg, c: CASE_COL[c], label: CASE_NAME[c].toLowerCase()}));
+  avgs.forEach(a => ymax.push(a.v));
   const band = R ? {days: Array.from({length: R.n + 1}, (_, i) => addDays(R.d, i)), lo: R.lo, hi: R.hi} : null;
   if (band) band.hi.forEach(v => ymax.push(v));
-  const orgsShown = [...new Set(others.map(e => e.s.org))];
-  $('#pj-key').innerHTML = (hasA ? '<span><i style="background:var(--muted);height:4px"></i>Actual</span>' : '') + orgsShown.map(o => '<span title="' + esc(o) + '"><i style="background:' + col.get(o) + '"></i>' + esc(pjOrg(others.find(e => e.s.org === o).s)) + '</span>').join('') +
-    (mine ? '<span><i style="background:' + myColour(PJS.myCase) + ';height:4px"></i>My ' + esc(PJS.myCase.toLowerCase()) + '</span>' : '') +
-    (ok(avg) ? '<span><i style="background:var(--ink);height:4px"></i>Average of base cases</span>' : '') + (band ? '<span><i class="box" style="background:var(--band)"></i>Gasfill what-if range</span>' : '') +
-    '<span class="mut">● base case · ○ other scenario</span>';
-  pjPlot($('#pj-chart'), {x0: W.x0, x1: W.x1, eow: W.eow, actual, lines, marks, band, avg, ymax, H: ($('#pj-chart').clientWidth || 600) < 520 ? 250 : 320, aria: 'Storage projections for ' + pjName(region) + ', winter ' + W.label,
+  const orgsShown = [...new Set(rows.filter(r => !r.e.s.mine && shown(r.x.case)).map(r => r.e.s.org))];
+  $('#pj-key').innerHTML = (hasA ? '<span><i style="background:var(--muted);height:4px"></i>Actual</span>' : '') +
+    orgsShown.map(o => '<span title="' + esc(o) + '"><i style="background:' + col.get(o) + '"></i>' + esc(pjOrg(PJ.sources.find(s => s.org === o))) + '</span>').join('') +
+    (mine ? CASES.filter(shown).map(c => '<span><i style="background:' + MYCOL[c] + ';height:4px"></i>My ' + c + '</span>').join('') : '') +
+    avgs.map(a => '<span><i style="background:' + a.c + ';height:4px"></i>' + esc(CASE_NAME[CASES.find(c => CASE_COL[c] === a.c)]) + ' average</span>').join('') +
+    (band ? '<span><i class="box" style="background:var(--band)"></i>Gasfill what-if range</span>' : '') +
+    '<span class="mut">● base · ▲ optimistic · ▼ conservative</span>';
+  pjPlot($('#pj-chart'), {x0: W.x0, x1: W.x1, eow: W.eow, actual, lines, marks, band, avgs, ymax, H: ($('#pj-chart').clientWidth || 600) < 520 ? 250 : 320, aria: 'EU gas storage projections, winter ' + W.label,
     tip: d => { let h = '<b>' + fmtDay(d) + '</b>'; const a = hasA ? val(region, 'full', d) : null;
       if (ok(a) && d <= LAST) h += '<br>' + swatch('var(--muted)') + 'Actual <b>' + fmtN(a, 1) + '%</b>';
       if (band && d >= band.days[0] && d <= W.eow) { const i = daysBetween(band.days[0], d); h += '<br><span class="mut">Gasfill what-if ' + fmtN(R.med[i], 1) + '% (' + fmtN(R.lo[i], 0) + '–' + fmtN(R.hi[i], 0) + ')</span>'; }
-      for (const r of rows) { if (!(r.x.base || r.e.s.mine || PJS.scen === 'show')) continue; const v = pjAt(r.e.s, r.x, d); if (ok(v)) h += '<br>' + swatch(r.c) + esc(pjOrg(r.e.s)) + ' · ' + esc(r.x.scenario) + ' <b>' + (r.x.qual || '') + fmtN(v, 1) + '%</b>'; }
+      for (const c of CASES) for (const r of rows) { if (r.x.case !== c || !shown(c)) continue; const v = pjAt(r.e.s, r.x, d); if (ok(v)) h += '<br>' + swatch(r.c) + CASE_MARK[c] + ' ' + esc(pjOrg(r.e.s)) + ' · ' + esc(r.x.scenario) + ' <b>' + (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(v, 1) + '%</b>'; }
+      if (Math.abs(daysBetween(W.eow, d)) <= 5) for (const a of avgs) h += '<br>' + swatch(a.c) + esc(a.label) + ' average <b>' + fmtN(a.v, 1) + '%</b>';
       return h; }});
-  $('#pj-foot').textContent = 'Paths are drawn through the dates each source gives; single values are dots on their date. bcm and TWh are converted to % of working gas volume (see Method).';
-  // table
-  const gap = (v, ref) => ok(v) && ok(ref) ? fmtS(v - ref, 1) : '–';
+  $('#pj-foot').textContent = 'Paths are drawn through the dates each source gives; single values are marks on their date. bcm and TWh are converted to % of working gas volume (see Method).';
+  // table, organised by case
+  const gap = (v, ref) => ok(v) && ok(ref) ? fmtS(v - ref, 1) : '–', wg = pjWgv(region, W.eow);
   $('#pj-t-sub').textContent = fmtDay(W.eow) + ' · % of working gas volume · latest edition per organisation';
-  $('#pj-table thead').innerHTML = '<tr><th>Source</th><th>Published</th><th>Scenario</th><th class="num">' + fmtDM(W.eow) + '<small>%</small></th><th class="num">In storage<small>TWh</small></th><th class="num">vs avg<small>pp</small></th><th class="num">vs median<small>pp</small></th><th class="num">vs what-if<small>pp</small></th><th>Read from · status</th></tr>';
-  const wg = pjWgv(region, W.eow);
-  $('#pj-table tbody').innerHTML = rows.length ? rows.map((r, k) => { const s = r.e.s, first = !k || rows[k - 1].e !== r.e;
-    return '<tr' + (first && k ? ' style="border-top:2px solid var(--line)"' : '') + '><td class="nm">' + (first ? (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" title="' + esc(s.org + ' · ' + s.title) + '">' + esc(pjOrg(s)) + '</a>' : esc(pjOrg(s))) +
-      (s.access === 'paywalled' ? ' <span class="est">paywalled</span>' : '') + (s.via && s.via.length ? '<br><span class="est">via ' + s.via.map(v => '<a href="' + esc(v.url) + '" target="_blank" rel="noopener">' + esc(v.name.split(',')[0]) + '</a>').join(', ') + '</span>' : '') : '') + '</td>' +
-      '<td>' + (first ? fmtPub(s.published) + ' <span class="est">' + fmtAge(s.published) + '</span>' : '') + '</td><td style="white-space:normal;min-width:170px;max-width:260px"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle;' + (r.x.base || s.mine ? 'background:' + r.c : 'border:2px solid ' + r.c + ';width:5px;height:5px') + '"></i>' + esc(r.x.scenario) + (r.x.base ? ' <b class="est">base</b>' : '') + '</td>' +
-      '<td class="num"><b>' + (ok(r.v) ? (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(r.v, 1) : '–') + '</b></td><td class="num">' + (ok(r.v) && ok(wg) ? fmtN(r.v / 100 * wg, 0) : '–') + '</td>' +
-      '<td class="num">' + gap(r.v, avg) + '</td><td class="num">' + gap(r.v, md) + '</td><td class="num">' + gap(r.v, wiMed) + '</td>' +
-      '<td title="' + esc(r.x.where || '') + '" style="white-space:nowrap">' + esc(r.x.read || 'text') + ' · <span class="' + (s.status === 'draft' ? 'st-off' : '') + '">' + esc(s.status) + '</span></td></tr>'; }).join('') +
-    (ok(avg) ? '<tr class="agg"><td>Average of base cases</td><td></td><td>' + baseV.length + ' organisation' + (baseV.length === 1 ? '' : 's') + '</td><td class="num">' + fmtN(avg, 1) + '</td><td class="num">' + (ok(wg) ? fmtN(avg / 100 * wg, 0) : '–') + '</td><td></td><td class="num">' + gap(avg, md) + '</td><td class="num">' + gap(avg, wiMed) + '</td><td></td></tr>' : '') :
-    '<tr><td colspan="9" class="mut">No projections for ' + esc(pjName(region)) + ' in this selection. Widen "Published" or include drafts.</td></tr>';
+  $('#pj-table thead').innerHTML = '<tr><th>Source</th><th>Published</th><th>Scenario</th><th class="num">' + fmtDM(W.eow) + '<small>%</small></th><th class="num">In storage<small>TWh</small></th><th class="num">vs base avg<small>pp</small></th><th class="num">vs what-if<small>pp</small></th><th>Read from · status</th></tr>';
+  let body = '';
+  for (const c of CASES) {
+    if (!shown(c)) continue;
+    const rs = rows.filter(r => r.x.case === c), q = ST3[c];
+    body += '<tr><td colspan="8" style="padding-top:14px;font-weight:700;border-bottom:2px solid var(--line-strong)"><span style="color:' + (c === 'base' ? 'var(--ink)' : CASE_COL[c]) + '">' + CASE_MARK[c] + '</span> ' + CASE_NAME[c] + ' <span class="est">' + esc(PJ.meta.cases[c] || '') + '</span></td></tr>';
+    if (!rs.length) { body += '<tr><td colspan="8" class="mut">None in this period.</td></tr>'; continue; }
+    rs.forEach((r, k) => { const s = r.e.s, first = !k || rs[k - 1].e !== r.e;
+      body += '<tr><td class="nm">' + (first ? '<i style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:middle;background:' + r.c + '"></i>' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" title="' + esc(s.org + ' · ' + s.title) + '">' + esc(pjOrg(s)) + '</a>' : esc(pjOrg(s))) +
+        (s.access === 'paywalled' ? ' <span class="est">paywalled</span>' : '') + (s.via && s.via.length ? '<br><span class="est">via ' + s.via.map(v => '<a href="' + esc(v.url) + '" target="_blank" rel="noopener">' + esc(v.name.split(',')[0]) + '</a>').join(', ') + '</span>' : '') : '') + '</td>' +
+        '<td style="white-space:nowrap">' + (first ? fmtPub(s.published) + ' <span class="est">' + fmtAge(s.published) + '</span>' : '') + '</td>' +
+        '<td style="white-space:normal;min-width:170px;max-width:280px">' + esc(r.x.scenario) + (r.x.in_avg === false ? ' <span class="est">not in average</span>' : '') + '</td>' +
+        '<td class="num"><b>' + (ok(r.v) ? (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(r.v, 1) : '–') + '</b></td><td class="num">' + (ok(r.v) && ok(wg) ? fmtN(r.v / 100 * wg, 0) : '–') + '</td>' +
+        '<td class="num">' + gap(r.v, base && base.avg) + '</td><td class="num">' + gap(r.v, wiMed) + '</td>' +
+        '<td title="' + esc(r.x.where || '') + '" style="white-space:nowrap">' + esc(r.x.read || 'text') + ' · <span class="' + (s.status === 'draft' ? 'st-off' : '') + '">' + esc(s.status) + '</span></td></tr>'; });
+    if (q) body += '<tr class="agg"><td>' + CASE_NAME[c] + ' average</td><td></td><td>' + q.n + ' organisation' + (q.n === 1 ? '' : 's') + (q.n > 1 ? ' · median ' + fmtN(q.med, 1) + '%' : '') + '</td><td class="num">' + fmtN(q.avg, 1) + '</td><td class="num">' + (ok(wg) ? fmtN(q.avg / 100 * wg, 0) : '–') + '</td><td class="num">' + gap(q.avg, base && base.avg) + '</td><td class="num">' + gap(q.avg, wiMed) + '</td><td></td></tr>';
+  }
+  $('#pj-table tbody').innerHTML = body || '<tr><td colspan="8" class="mut">No projections in this period. Choose a longer one.</td></tr>';
   $('#pj-notes').innerHTML = eds.map(e => '<li><b>' + esc(e.s.mine ? 'My projection' : e.s.org) + '</b>, ' + esc(e.s.title) + ' (' + fmtPub(e.s.published) + (e.s.published_note ? ', ' + esc(e.s.published_note) : '') + '): ' + esc(e.s.note || '') + '</li>').join('');
 }
 function initProj() {
-  const seg = (id, key, after) => $('#pj-' + id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => { PJS[key] = b.dataset.v; lsSet('pj-' + key, PJS[key]); if (after) after(); renderProj(); }));
-  seg('since', 'since'); seg('drafts', 'drafts'); seg('scen', 'scen'); seg('range', 'range');
+  const seg = (id, key) => $('#pj-' + id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => { PJS[key] = b.dataset.v; lsSet('pj-' + key, PJS[key]); renderProj(); }));
+  seg('since', 'since'); seg('show', 'show');
   $('#png-pj').addEventListener('click', () => savePNG({
-    name: 'projections-' + PJS.region, title: 'Gas storage projections · ' + pjName(PJS.region), sub: $('#pj-sub').textContent.replace(/^[^·]*· /, ''),
+    name: 'projections-EU', title: 'EU gas storage projections', sub: $('#pj-sub').textContent.replace(/^[^·]*· /, ''),
     blocks: [{el: $('#pj-chart'), keyEl: $('#pj-key')}], foot: 'Sources: see table on Gasfill · actual: GIE AGSI+ · Gasfill · data to ' + fmtDay(LAST),
   }));
   $('#dl-pj').addEventListener('click', () => {
-    const out = [['organisation', 'title', 'url', 'published', 'status', 'access', 'region', 'scenario', 'base', 'date', 'value', 'unit', 'pct_of_wgv', 'qualifier', 'read_from', 'where', 'via', 'note']];
+    const out = [['organisation', 'title', 'url', 'published', 'status', 'access', 'region', 'case', 'scenario', 'in_average', 'date', 'value', 'unit', 'pct_of_wgv', 'qualifier', 'read_from', 'where', 'via', 'note']];
     for (const s of PJ.sources) for (const x of s.series) for (const [t, v] of x.points)
-      out.push([s.mine ? 'My projection' : s.org, s.title, s.url || '', s.published, s.status, s.access || 'public', x.region, x.scenario, x.base ? 'yes' : '', t, v, x.unit, pjPct(s, x, v, t), x.qual || '', x.read || '', x.where || '', (s.via || []).map(q => q.name + ' ' + q.url).join(' | '), s.note || '']);
+      out.push([s.mine ? 'My projection' : s.org, s.title, s.url || '', s.published, s.status, s.access || 'public', x.region, x.case, x.scenario, x.in_avg === false ? 'no' : 'yes', t, v, x.unit, pjPct(s, x, v, t), x.qual || '', x.read || '', x.where || '', (s.via || []).map(q => q.name + ' ' + q.url).join(' | '), s.note || '']);
     saveCSV('gas-storage-projections.csv', out);
   });
 }

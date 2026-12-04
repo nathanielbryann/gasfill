@@ -7,13 +7,18 @@
    "bcm": "billion cubic metres in storage (converted with the source's own capacity if given, else bcm_twh and AGSI working gas volume)",
    "TWh": "energy in storage (converted with AGSI working gas volume)"
   },
-  "updated": "2026-12-04"
+  "updated": "2026-12-04",
+  "cases": {
+   "base": "the source's central case",
+   "optimistic": "more gas left in storage than the source's base case",
+   "conservative": "less gas left than the base case: colder weather, less supply or disruption"
+  }
  },
  "sources": [
   {
    "id": "fed-feds-2026-11-20",
    "org": "Federal Reserve Board",
-   "short": "Fed (FEDS Notes)",
+   "short": "Fed",
    "title": "Europe's Natural Gas Outlook for the Upcoming Winter 2026/2027 (FEDS Notes, J. Fleck)",
    "url": "https://www.federalreserve.gov/econres/notes/feds-notes/europes-natural-gas-outlook-for-the-upcoming-winter-2026-2027-20261120.html",
    "published": "2026-11-20",
@@ -26,7 +31,7 @@
     {
      "region": "EU",
      "scenario": "Baseline",
-     "base": true,
+     "case": "base",
      "unit": "bcm",
      "read": "table",
      "where": "Figure 5, accessible data",
@@ -72,7 +77,7 @@
     {
      "region": "EU",
      "scenario": "Harsh winter",
-     "base": false,
+     "case": "conservative",
      "unit": "bcm",
      "read": "table",
      "where": "Figure 5, accessible data",
@@ -118,7 +123,7 @@
     {
      "region": "EU",
      "scenario": "Import scarcity",
-     "base": false,
+     "case": "conservative",
      "unit": "bcm",
      "read": "table",
      "where": "Figure 5, accessible data",
@@ -174,12 +179,12 @@
    "status": "draft",
    "added": "2026-12-04",
    "capacity_bcm": 105.8,
-   "note": "EU-27 stocks on 1 April 2027 in bcm, read from the labels of Figure 20. No day of publication given (text dated about 20–22 Nov). % uses 105.8 bcm, calibrated so the paper's 29.5 bcm on 1 Apr 2026 equals AGSI's 27.9% that day. Paper's 'most likely' outcome: 5–10 bcm below 1 Apr 2026.",
+   "note": "EU-27 stocks on 1 April 2027 in bcm, read from the labels of Figure 20. No day of publication given (text dated about 20–22 Nov). % uses 105.8 bcm, calibrated so the paper's 29.5 bcm on 1 Apr 2026 equals AGSI's 27.9% that day. Paper's 'most likely' outcome: 5–10 bcm below 1 Apr 2026. Cases are set by the storage outcome: scenarios ending above the paper's base case are optimistic, those below are conservative (the paper's 50/50 split draws more from storage than its LNG-favoured split).",
    "series": [
     {
      "region": "EU",
      "scenario": "Base case",
-     "base": true,
+     "case": "base",
      "unit": "bcm",
      "read": "chart",
      "where": "Figure 20 labels; text: middle range 21–24 bcm",
@@ -193,7 +198,7 @@
     {
      "region": "EU",
      "scenario": "Low demand, high supply, LNG-favoured",
-     "base": false,
+     "case": "optimistic",
      "unit": "bcm",
      "read": "chart",
      "where": "Figure 20 labels",
@@ -207,7 +212,7 @@
     {
      "region": "EU",
      "scenario": "Low demand, high supply, 50/50",
-     "base": false,
+     "case": "conservative",
      "unit": "bcm",
      "read": "chart",
      "where": "Figure 20 labels",
@@ -221,7 +226,7 @@
     {
      "region": "EU",
      "scenario": "High demand, low supply, LNG-favoured",
-     "base": false,
+     "case": "optimistic",
      "unit": "bcm",
      "read": "chart",
      "where": "Figure 20 labels",
@@ -235,7 +240,7 @@
     {
      "region": "EU",
      "scenario": "High demand, low supply, 50/50",
-     "base": false,
+     "case": "conservative",
      "unit": "bcm",
      "read": "chart",
      "where": "Figure 20 labels; text: 'as low as 11 Bcm'",
@@ -263,7 +268,7 @@
     {
      "region": "EU",
      "scenario": "Cold weather + continued Hormuz disruption",
-     "base": false,
+     "case": "conservative",
      "unit": "%",
      "qual": "<",
      "read": "text",
@@ -297,12 +302,13 @@
      "url": "https://tass.com/economy/2199723"
     }
    ],
-   "note": "Values from press coverage; the report PDF itself was not reached, so check against it. The reference case imposes a 30% stock target on 31 March (a requirement, not a forecast), so it is not counted as ENTSOG's base case.",
+   "note": "Values from press coverage; the report PDF itself was not reached, so check against it. The reference case imposes a 30% stock target on 31 March (a requirement, not a forecast), so it is listed as ENTSOG's base case but left out of the base-case average.",
    "series": [
     {
      "region": "EU",
      "scenario": "Reference (30% target imposed)",
-     "base": false,
+     "case": "base",
+     "in_avg": false,
      "unit": "%",
      "qual": "≈",
      "read": "text",
@@ -317,7 +323,7 @@
     {
      "region": "EU",
      "scenario": "LNG tight, normal winter",
-     "base": false,
+     "case": "conservative",
      "unit": "%",
      "read": "text",
      "where": "Euronews: 'down to just 13% by March 2027'",
@@ -331,7 +337,7 @@
     {
      "region": "EU",
      "scenario": "Russian disruption + severe winter + LNG deficit",
-     "base": false,
+     "case": "conservative",
      "unit": "%",
      "read": "text",
      "where": "TASS: 'could plunge to 11% by the end of the heating season'",
