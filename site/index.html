@@ -199,6 +199,19 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .data b { color: var(--ink); }
 .data code { font-family: var(--f-mono); font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; }
 .empty { padding: 30px; text-align: center; }
+/* tabs and the bar that stays on top: country and gas day apply to every tab */
+.tabbar { position: sticky; top: 0; z-index: 30; min-width: 0; margin: -8px -20px 0; padding: 10px 20px 10px; background: var(--bg); background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+.tabs { display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { appearance: none; border: 0; background: transparent; padding: 7px 15px; border-radius: 999px; font: inherit; font-weight: 650; font-size: 14px; line-height: 1.2; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+.bar-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.bar-ctrl .lbl { min-width: 0; margin-right: 2px; }
+.bar-ctrl .bar-gap { margin-left: 10px; }
+.bar-ctrl .stepper input { height: 32px; }
+.off-tab { display: none !important; }
+@media (max-width: 560px) { .tabbar { margin: -8px 0 0; padding: 8px 0; } .tab { padding: 6px 11px; font-size: 13px; } .bar-ctrl .bar-gap { margin-left: 0; } .bar-ctrl .lbl { width: auto; } }
 .empty p { color: var(--ink-2); margin: 6px auto; max-width: 60ch; }
 @media (max-width: 560px) { .legend-scale .sw span { font-size: 9.5px; white-space: normal; line-height: 1.15; } .wordmark { font-size: 42px; } .seg button { padding: 6px 10px; font-size: 13px; } .lbl { min-width: 0; width: 100%; } }
 </style>
@@ -216,6 +229,21 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   </header>
   <div class="meta" id="meta"></div>
 
+  <nav class="tabbar" id="tabbar" hidden aria-label="Sections">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="bar-ctrl">
+      <span class="lbl">Country</span><div class="chips" id="g-chips"></div>
+      <span class="lbl bar-gap">Gas day</span>
+      <div class="stepper">
+        <button type="button" id="d-prev" aria-label="Previous day">‹</button>
+        <input type="date" id="d-input" aria-label="Gas day">
+        <button type="button" id="d-next" aria-label="Next day">›</button>
+      </div>
+      <button class="btn sm" type="button" id="d-latest">Latest</button>
+      <span class="chips push" id="g-my"></span>
+    </div>
+  </nav>
+
   <section class="panel empty" id="no-data" hidden>
     <h2>No storage data yet</h2>
     <p>Add the <b>AGSI_API_KEY</b> secret, then run <b>Update storage data and deploy</b> in the Actions tab with “Fetch everything again” ticked. The README has the steps.</p>
@@ -225,13 +253,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <div class="chart-head"><h2>Storage on <span id="snap-title"></span></h2></div>
     <div class="kpis" id="kpis"></div>
     <div class="ctrl">
-      <div class="stepper">
-        <button type="button" id="d-prev" aria-label="Previous day">‹</button>
-        <input type="date" id="d-input" aria-label="Gas day">
-        <button type="button" id="d-next" aria-label="Next day">›</button>
-      </div>
       <button class="btn sm" type="button" id="d-play">▶ Play</button>
-      <button class="btn sm" type="button" id="d-latest">Latest</button>
       <div class="seg seg-sm" id="m-metric" role="group" aria-label="Measure">
         <button type="button" data-v="full">Fill %</button><button type="button" data-v="diff">vs 5-yr avg</button>
       </div>
@@ -262,7 +284,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   <section class="panel" id="winter" hidden>
     <div class="chart-head"><h2>Winter so far <span class="sub" id="ws-sub"></span></h2></div>
     <div class="ctrl">
-      <span class="lbl">Country</span><div class="chips" id="ws-chips"></div>
+      <div class="chips" id="ws-chips" hidden></div>
       <div class="seg seg-sm push" id="ws-from" role="group" aria-label="Count from"><button type="button" data-v="oct">Since 1 Oct</button><button type="button" data-v="nov">Since 1 Nov</button><button type="button" data-v="own">Since withdrawal began</button></div>
     </div>
     <p class="sub-p" id="ws-msg" hidden></p>
@@ -281,12 +303,49 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     </div>
   </section>
 
+  <section class="panel" id="rate" hidden>
+    <div class="chart-head"><h2>Daily net withdrawal by calendar day <span class="sub" id="rt-sub"></span></h2></div>
+    <p class="sub-p" id="rt-intro">How much gas leaves storage on each calendar day (withdrawal minus injection, so higher = falling faster): the average over past winters, with this winter on top. The shaded days are the Christmas and New Year holidays (22 Dec–6 Jan); the table compares them with the three weeks before (1–21 Dec) and after (7–27 Jan).</p>
+    <div class="ctrl" hidden><span class="lbl">Country</span><div class="chips" id="rt-chips"></div></div>
+    <div class="kpis" id="rt-kpis"></div>
+    <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
+      <span class="lbl">Show</span><div class="chips" id="rt-show"></div>
+    </div>
+    <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
+      <div class="seg seg-sm" id="rt-range" role="group" aria-label="Days shown"><button type="button" data-v="hol">1 Dec–31 Jan</button><button type="button" data-v="win">Oct–Mar</button></div>
+      <div class="seg seg-sm" id="rt-smooth" role="group" aria-label="Smoothing"><button type="button" data-v="1">Daily</button><button type="button" data-v="7">7-day average</button></div>
+      <div class="seg seg-sm" id="rt-unit" role="group" aria-label="Unit"><button type="button" data-v="gwh">GWh/d</button><button type="button" data-v="pp">% of capacity per day</button></div>
+    </div>
+    <div class="key" id="rt-key"></div>
+    <div class="chart-wrap" id="rt-chart"></div>
+    <div class="foot"><button class="btn sm" type="button" id="png-rt">Save PNG</button><button class="btn sm" type="button" id="dl-rt">Download CSV</button><span id="rt-foot"></span></div>
+    <h3 class="ph-h3">Holidays against the weeks around them <span id="rt-t-sub"></span></h3>
+    <div class="tbl-scroll"><table id="rt-table"><thead></thead><tbody></tbody></table></div>
+    <p class="map-note" style="margin:8px 0 0;max-width:none">Net withdrawal = withdrawal minus injection as reported to AGSI+ (positive = storage falling, negative = storage rising). Weather moves these numbers most, so a single winter can go either way (the very mild New Year of 2022/23 even saw net injection); averages over several winters damp that. Each date falls on a different weekday every year, and weekends usually draw less, so the 3-year line is noisier than the longer ones. The table always uses daily values, whatever the smoothing chosen for the chart.</p>
+  </section>
+
+  <section class="panel" id="flows" hidden>
+    <div class="chart-head"><h2>Injection &amp; withdrawal <span class="sub" id="fl-sub"></span></h2></div>
+    <div class="ctrl" hidden><span class="lbl">Country</span><div class="chips" id="fl-chips"></div></div>
+    <div class="kpis" id="fl-kpis"></div>
+    <h3 class="ph-h3">Cumulative since the season started <span id="fl-c-sub"></span></h3>
+    <div class="ctrl">
+      <div class="seg seg-sm" id="fl-kind" role="group" aria-label="Season"><button type="button" data-v="wdr">Withdrawal, Oct–Mar</button><button type="button" data-v="inj">Injection, Apr–Sep</button></div>
+      <div class="seg seg-sm" id="fl-years" role="group" aria-label="Years shown"><button type="button" data-v="2">Latest 2</button><button type="button" data-v="all">All years</button></div>
+    </div>
+    <div class="key" id="fl-key"></div>
+    <div class="chart-wrap" id="fl-chart"></div>
+    <h3 class="ph-h3">Season statistics <span>one row per storage year, April to March</span></h3>
+    <div class="tbl-scroll"><table id="fl-table"><thead></thead><tbody></tbody></table></div>
+    <div class="foot"><button class="btn sm" type="button" id="png-fl">Save PNG</button><button class="btn sm" type="button" id="dl-fl">Download CSV</button><span>Season starts: the first day, after the winter low or the autumn peak, of a 14-day run in which the 7-day average net flow keeps the same sign. Grey dates: the day of the top flow, peak or low.</span></div>
+  </section>
+
   <section class="panel" id="outlook" hidden>
     <div class="chart-head"><h2><span id="ol-title">Winter outlook</span> <span class="sub" id="ol-sub"></span></h2></div>
     <p class="sub-p" id="ol-intro"></p>
     <p class="sub-p whatif" id="ol-note"></p>
     <div class="ctrl" style="margin-top:10px">
-      <span class="lbl">Country</span><div class="chips" id="ol-chips"></div>
+      <div class="chips" id="ol-chips" hidden></div>
       <div class="seg seg-sm push" id="ol-from" role="group" aria-label="Chart starts"><button type="button" data-v="3m">Last 3 months</button><button type="button" data-v="jan">From Jan</button></div>
       <div class="seg seg-sm" id="ol-n" role="group" aria-label="Past years used"><button type="button" data-v="5">Last 5 years</button><button type="button" data-v="10">Since 2016</button></div>
     </div>
@@ -324,9 +383,25 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <ul class="map-note" id="pj-notes" style="margin:10px 0 0;padding-left:18px;max-width:none;display:grid;gap:4px"></ul>
   </section>
 
+  <section class="panel" id="terms" hidden>
+    <div class="chart-head"><h2>LNG terminals <span class="sub" id="tm-sub"></span></h2></div>
+    <div class="ctrl"><span class="lbl">Country</span><div class="chips" id="tm-chips"></div></div>
+    <div class="kpis" id="tm-kpis"></div>
+    <h3 class="ph-h3">Terminals <span id="tm-t-sub"></span></h3>
+    <div class="tbl-scroll"><table id="tm-table"><thead></thead><tbody></tbody></table></div>
+    <div class="foot"><button class="btn sm" type="button" id="tm-more" hidden>Show all</button></div>
+    <h3 class="ph-h3">Spare capacity by country <span id="tm-s-sub"></span></h3>
+    <div class="tbl-scroll"><table id="tm-ctable"><thead></thead><tbody></tbody></table></div>
+    <h3 class="ph-h3"><span id="tm-c-h" class="h">Send-out by terminal</span> <span id="tm-c-sub"></span></h3>
+    <div class="ctrl"><div class="presets" id="tm-presets"><button type="button" data-v="1m">1M</button><button type="button" data-v="3m">3M</button><button type="button" data-v="1y">1Y</button><button type="button" data-v="2y">2Y</button><button type="button" data-v="all">Since 2021</button></div></div>
+    <div class="key" id="tm-key"></div>
+    <div class="chart-wrap" id="tm-chart"></div>
+    <div class="foot"><button class="btn sm" type="button" id="png-tm">Save PNG</button><button class="btn sm" type="button" id="dl-tm">Download CSV</button><span>7-day averages. Capacity is each terminal's declared send-out capacity (ALSI "DTRS").</span></div>
+  </section>
+
   <section class="panel" id="dem" hidden>
     <div class="chart-head"><h2>Storage vs demand <span class="sub" id="dm-sub"></span></h2></div>
-    <div class="ctrl"><span class="lbl">Country</span><div class="chips" id="dm-chips"></div></div>
+    <div class="ctrl" hidden><span class="lbl">Country</span><div class="chips" id="dm-chips"></div></div>
     <p class="map-msg" id="dm-msg" hidden></p>
     <div id="dm-body">
       <div class="kpis" id="dm-kpis"></div>
@@ -345,7 +420,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
   <section class="panel" id="season" hidden>
     <div class="chart-head"><h2>Seasonal curve <span class="sub" id="season-sub"></span></h2></div>
-    <div class="ctrl">
+    <div class="ctrl" hidden>
       <span class="lbl">Country</span><div class="chips" id="c-chips"></div>
     </div>
     <div class="ctrl">
@@ -358,59 +433,6 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <div class="key" id="s-key"></div>
     <div class="chart-wrap" id="s-chart"></div>
     <div class="foot"><button class="btn sm" type="button" id="png-season">Save PNG</button><button class="btn sm" type="button" id="dl-season">Download CSV</button><span id="s-foot"></span></div>
-  </section>
-
-  <section class="panel" id="flows" hidden>
-    <div class="chart-head"><h2>Injection &amp; withdrawal <span class="sub" id="fl-sub"></span></h2></div>
-    <div class="ctrl"><span class="lbl">Country</span><div class="chips" id="fl-chips"></div></div>
-    <div class="kpis" id="fl-kpis"></div>
-    <h3 class="ph-h3">Cumulative since the season started <span id="fl-c-sub"></span></h3>
-    <div class="ctrl">
-      <div class="seg seg-sm" id="fl-kind" role="group" aria-label="Season"><button type="button" data-v="wdr">Withdrawal, Oct–Mar</button><button type="button" data-v="inj">Injection, Apr–Sep</button></div>
-      <div class="seg seg-sm" id="fl-years" role="group" aria-label="Years shown"><button type="button" data-v="2">Latest 2</button><button type="button" data-v="all">All years</button></div>
-    </div>
-    <div class="key" id="fl-key"></div>
-    <div class="chart-wrap" id="fl-chart"></div>
-    <h3 class="ph-h3">Season statistics <span>one row per storage year, April to March</span></h3>
-    <div class="tbl-scroll"><table id="fl-table"><thead></thead><tbody></tbody></table></div>
-    <div class="foot"><button class="btn sm" type="button" id="png-fl">Save PNG</button><button class="btn sm" type="button" id="dl-fl">Download CSV</button><span>Season starts: the first day, after the winter low or the autumn peak, of a 14-day run in which the 7-day average net flow keeps the same sign. Grey dates: the day of the top flow, peak or low.</span></div>
-  </section>
-
-  <section class="panel" id="rate" hidden>
-    <div class="chart-head"><h2>Daily net withdrawal by calendar day <span class="sub" id="rt-sub"></span></h2></div>
-    <p class="sub-p" id="rt-intro">How much gas leaves storage on each calendar day (withdrawal minus injection, so higher = falling faster): the average over past winters, with this winter on top. The shaded days are the Christmas and New Year holidays (22 Dec–6 Jan); the table compares them with the three weeks before (1–21 Dec) and after (7–27 Jan).</p>
-    <div class="ctrl" style="margin-top:10px"><span class="lbl">Country</span><div class="chips" id="rt-chips"></div></div>
-    <div class="kpis" id="rt-kpis"></div>
-    <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
-      <span class="lbl">Show</span><div class="chips" id="rt-show"></div>
-    </div>
-    <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
-      <div class="seg seg-sm" id="rt-range" role="group" aria-label="Days shown"><button type="button" data-v="hol">1 Dec–31 Jan</button><button type="button" data-v="win">Oct–Mar</button></div>
-      <div class="seg seg-sm" id="rt-smooth" role="group" aria-label="Smoothing"><button type="button" data-v="1">Daily</button><button type="button" data-v="7">7-day average</button></div>
-      <div class="seg seg-sm" id="rt-unit" role="group" aria-label="Unit"><button type="button" data-v="gwh">GWh/d</button><button type="button" data-v="pp">% of capacity per day</button></div>
-    </div>
-    <div class="key" id="rt-key"></div>
-    <div class="chart-wrap" id="rt-chart"></div>
-    <div class="foot"><button class="btn sm" type="button" id="png-rt">Save PNG</button><button class="btn sm" type="button" id="dl-rt">Download CSV</button><span id="rt-foot"></span></div>
-    <h3 class="ph-h3">Holidays against the weeks around them <span id="rt-t-sub"></span></h3>
-    <div class="tbl-scroll"><table id="rt-table"><thead></thead><tbody></tbody></table></div>
-    <p class="map-note" style="margin:8px 0 0;max-width:none">Net withdrawal = withdrawal minus injection as reported to AGSI+ (positive = storage falling, negative = storage rising). Weather moves these numbers most, so a single winter can go either way (the very mild New Year of 2022/23 even saw net injection); averages over several winters damp that. Each date falls on a different weekday every year, and weekends usually draw less, so the 3-year line is noisier than the longer ones. The table always uses daily values, whatever the smoothing chosen for the chart.</p>
-  </section>
-
-  <section class="panel" id="terms" hidden>
-    <div class="chart-head"><h2>LNG terminals <span class="sub" id="tm-sub"></span></h2></div>
-    <div class="ctrl"><span class="lbl">Country</span><div class="chips" id="tm-chips"></div></div>
-    <div class="kpis" id="tm-kpis"></div>
-    <h3 class="ph-h3">Terminals <span id="tm-t-sub"></span></h3>
-    <div class="tbl-scroll"><table id="tm-table"><thead></thead><tbody></tbody></table></div>
-    <div class="foot"><button class="btn sm" type="button" id="tm-more" hidden>Show all</button></div>
-    <h3 class="ph-h3">Spare capacity by country <span id="tm-s-sub"></span></h3>
-    <div class="tbl-scroll"><table id="tm-ctable"><thead></thead><tbody></tbody></table></div>
-    <h3 class="ph-h3"><span id="tm-c-h" class="h">Send-out by terminal</span> <span id="tm-c-sub"></span></h3>
-    <div class="ctrl"><div class="presets" id="tm-presets"><button type="button" data-v="1m">1M</button><button type="button" data-v="3m">3M</button><button type="button" data-v="1y">1Y</button><button type="button" data-v="2y">2Y</button><button type="button" data-v="all">Since 2021</button></div></div>
-    <div class="key" id="tm-key"></div>
-    <div class="chart-wrap" id="tm-chart"></div>
-    <div class="foot"><button class="btn sm" type="button" id="png-tm">Save PNG</button><button class="btn sm" type="button" id="dl-tm">Download CSV</button><span>7-day averages. Capacity is each terminal's declared send-out capacity (ALSI "DTRS").</span></div>
   </section>
 
   <section class="panel" id="hist" hidden>
@@ -1185,12 +1207,7 @@ function myPlotParts(L) {   // series and band for plot(), and the key entries
   return {series: series.reverse(), bands, key};   // base drawn last, on top of the other two
 }
 function myTip(L, i) { return CASES.filter(c => L.M.ser[c] && ok(L.v[c][i])).map(c => '<br>' + swatch(MYCOL[c]) + 'My ' + c + ' <b>' + fmtN(L.v[c][i], 1) + '%</b>').join(''); }
-function myToggle(el, avail) {   // the shared show/hide switch; hidden where there is nothing of mine to show
-  if (!el) return;
-  el.innerHTML = avail ? '<button type="button" class="zp" aria-pressed="' + MY.show + '" title="Show or hide your own projection on Winter so far, Winter outlook and Projections"><i style="background:var(--my-b)"></i>My projection</button>' : '';
-  const b = el.querySelector('button');
-  if (b) b.addEventListener('click', () => { MY.show = !MY.show; lsSet('my-show', MY.show); renderWinter(); renderOutlook(); renderProj(); });
-}
+function myToggle() {}   // the switch lives in the top bar now (renderMyGlobal)
 function pjEditions(region, W) {   // per organisation, its latest edition in the period that covers this winter (drafts included)
   const cut = PJS.since === 'all' ? '' : addDays(LAST, -Math.round(30.44 * +PJS.since)), by = new Map();
   for (const s of PJ.sources) {
@@ -1623,7 +1640,7 @@ function renderOutlook() {
   const endLab = winter ? '31 Mar' : '1 Dec';
   $('#ol-title').textContent = winter ? 'Winter outlook' : 'Refill outlook';
   $('#ol-intro').textContent = (winter ? 'Where storage could stand on 31 March ' : 'Where storage could stand by 1 December ') +
-    'if, from the chosen day, it changes the way it did on the same days in each past year (scaled to each year\'s capacity). A what-if on past patterns, not a forecast. Pick an earlier day above to see how it compared with what happened.';
+    'if, from the chosen day, it changes the way it did on the same days in each past year (scaled to each year\'s capacity). A what-if on past patterns, not a forecast. Pick an earlier gas day in the top bar to see how it compared with what happened.';
   if (!R) { $('#ol-chart').innerHTML = '<p class="map-msg" style="padding:30px 0">Not enough history for ' + esc(cname(code)) + ' from this day.</p>'; $('#ol-sub').textContent = ''; $('#ol-years').innerHTML = ''; $('#ol-key').innerHTML = ''; myToggle($('#ol-my'), false); $('#ol-mine').hidden = true; }
   else {
     // the chart starts 3 months before the chosen day, or on 1 January of the year this winter's storage was filled
@@ -1769,7 +1786,7 @@ function whatIfNote(code, R, q, winter) {
   const what = winter ? 'winter' : 'year';
   let t = '<b>The coloured lines are what-ifs, not the levels those ' + what + 's actually had.</b> Each starts from this ' + what + '\'s level (' + fmtN(R.f0, 1) + '% on ' + fmtDM(R.d) + ') and repeats, day by day, how storage changed in that past ' + what + '.';
   if (ok(fa) && ok(fb)) t += ' Example: in ' + q.label + ', ' + esc(cname(code)) + ' storage really went from ' + fmtN(fa, 1) + '% (' + fmtDay(a) + ') to ' + fmtN(fb, 1) + '% (' + fmtDay(b) + '), ' + fmtS(fb - fa, 1) + ' pp; the same changes from ' + fmtN(R.f0, 1) + '% give the "like ' + q.label + '" line, ending at ' + endTxt(q) + '.';
-  return t + ' Actual past levels are in the Seasonal curve panel below (set it to Apr–Mar).';
+  return t + ' Actual past levels are in History › Seasonal curve (set it to Apr–Mar).';
 }
 
 /* ---------- winter so far ---------- */
@@ -2621,12 +2638,56 @@ $('#png-hist').addEventListener('click', () => savePNG({
   foot: srcLine((hasLNG(ST.code) ? '; LNG: GIE ALSI (alsi.gie.eu)' : '') + '; TTF: ' + (TTF ? TTF.source.replace(/ \(via .*\)$/, '') : 'TTF spot')),
 }));
 
+/* ---------- tabs: one group of sections at a time; country and gas day in the bar apply to all ---------- */
+const TABS = [
+  {id: 'today', label: 'Today', secs: ['#snap', '#ins-panel', '#tbl']},
+  {id: 'winter', label: 'This winter', secs: ['#winter', '#rate', '#flows']},
+  {id: 'outlook', label: 'Outlook', secs: ['#outlook', '#proj']},
+  {id: 'supply', label: 'Supply & demand', secs: ['#terms', '#dem']},
+  {id: 'history', label: 'History', secs: ['#season', '#hist']},
+  {id: 'about', label: 'About', secs: ['#method']},
+];
+const TAB_OF = Object.fromEntries(TABS.flatMap(t => t.secs.map(sec => [sec, t.id])));
+const TAB = {cur: (() => { const h = location.hash.slice(1), m = lsGet('tab', 'today'); return TABS.some(t => t.id === h) ? h : TABS.some(t => t.id === m) ? m : 'today'; })(), dirty: new Set()};
+// a section is drawn only while its tab is open; a change made meanwhile marks it, and it is drawn when its tab opens
+const DRAW = {renderKpis: '#snap', renderSnapView: '#snap', renderInsights: '#ins-panel', renderTable: '#tbl', renderWinter: '#winter', renderOutlook: '#outlook', renderProj: '#proj',
+  renderChips: '#season', renderSeason: '#season', renderDemand: '#dem', renderFlows: '#flows', renderRate: '#rate', renderTerms: '#terms', renderHist: '#hist'};
+for (const [fn, sec] of Object.entries(DRAW)) {
+  const f = window[fn];
+  window[fn] = function () { if (TAB_OF[sec] !== TAB.cur) { TAB.dirty.add(fn); return; } return f.apply(this, arguments); };
+}
+function renderTabs() { $('#tabs').innerHTML = TABS.map(t => '<button type="button" class="tab" role="tab" data-t="' + t.id + '" aria-selected="' + (t.id === TAB.cur) + '">' + esc(t.label) + '</button>').join(''); }
+function showTab(id, scroll) {
+  if (!TABS.some(t => t.id === id)) id = 'today';
+  TAB.cur = id; lsSet('tab', id);
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  for (const t of TABS) for (const sec of t.secs) { const el = $(sec); if (el) el.classList.toggle('off-tab', t.id !== id); }
+  $('#tabs').querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
+  for (const fn of [...TAB.dirty]) if (TAB_OF[DRAW[fn]] === id) { TAB.dirty.delete(fn); window[fn](); }
+  if (scroll) { const top = $('#meta').getBoundingClientRect().bottom + window.scrollY + 6; if (window.scrollY > top) window.scrollTo({top}); }
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b && b.dataset.t !== TAB.cur) showTab(b.dataset.t, true); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.some(t => t.id === h) && h !== TAB.cur) showTab(h, true); });
+function renderBarChips() {
+  $('#g-chips').innerHTML = CO.map(c => '<button type="button" class="zp" data-c="' + c.code + '" aria-pressed="' + (c.code === ST.code) + '" title="' + esc(cname(c.code)) + '"><i style="background:var(--ink)"></i>' + esc(c.code) + '</button>').join('');
+}
+$('#g-chips').addEventListener('click', e => { const b = e.target.closest('.zp'); if (b) selectCountry(b.dataset.c, false); });
+function renderMyGlobal() {   // one switch for your own projection, on This winter and Outlook
+  const has = !!(PJ && PJ.sources.some(x => x.mine));
+  $('#g-my').innerHTML = has ? '<button type="button" class="zp" aria-pressed="' + MY.show + '" title="Show or hide your own projection (EU) on This winter and Outlook"><i style="background:var(--my-b)"></i>My projection</button>' : '';
+}
+$('#g-my').addEventListener('click', e => { if (!e.target.closest('button')) return; MY.show = !MY.show; lsSet('my-show', MY.show); renderMyGlobal(); renderWinter(); renderOutlook(); renderProj(); });
+
 /* ---------- wiring ---------- */
 function selectCountry(code, scroll) {
   if (!S.series[code]) return;
   ST.code = code; lsSet('code', code);
-  renderChips(); renderTable(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderHist();
-  if (scroll) $('#season').scrollIntoView({behavior: 'smooth', block: 'start'});
+  renderBarChips(); renderChips(); renderTable(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderHist();
+  if (scroll) {   // from the map or the Countries table: open its seasonal curve and history
+    showTab('history');
+    const y = $('#season').getBoundingClientRect().top + window.scrollY - $('#tabbar').offsetHeight - 10;
+    window.scrollTo({top: Math.max(0, y), behavior: 'smooth'});
+  }
 }
 function renderAll() {
   if (!S) return;
@@ -2663,6 +2724,7 @@ async function boot() {
   if (DM) $('#dem').hidden = false;
   else document.querySelectorAll('#s-metric [data-v="demE"], #h-metric [data-v="demE"]').forEach(b => b.remove());
   if (pj.status === 'fulfilled' && pj.value.sources && pj.value.sources.length) { PJ = pj.value; $('#proj').hidden = false; initProj(); }
+  $('#tabbar').hidden = false; renderTabs(); renderBarChips(); renderMyGlobal(); showTab(TAB.cur);
   if (!DM && ST.sKey === 'demE') ST.sKey = 'full';
   if (!DM && ST.hKey === 'demE') ST.hKey = 'full';
   $('#gen-note').textContent = 'Data file built ' + (S.meta.generated || '?') + ' from ' + S.meta.source + '; history fetched from ' + S.start + ' so every day since ' + FIRST + ' has five earlier years to compare with.';
