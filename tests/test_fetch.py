@@ -151,7 +151,16 @@ def test_my_projection():
         assert '["2027-03-31", 18.4]' in txt, txt
     import check_projections as cp
     two = {"sources": [dict(mp.source(rows, "2026-12-04"), id="m1"), dict(mp.source(rows, "2026-12-05"), id="m2")]}
-    assert any("marked mine" in e for e in cp.check(two))
+    assert any("current mine" in e for e in cp.check(two))
+    two["sources"][0]["archived"] = True
+    assert not any("mine" in e for e in cp.check(two)), cp.check(two)
+    assert mp.parse_day("16-Dec", "2026-12-18") == "2026-12-16" and mp.parse_day("1-Apr", "2026-12-18") == "2027-04-01"
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, "p.tsv")
+        with open(f, "w") as h:
+            h.write("16-Dec\t56.49\t56.49\t56.49\n17-Dec\t56.07\t56.15\t55.98\n")
+        tsv = mp.read_rows(f, 0, "2026-12-18")
+    assert [r[0] for r in tsv] == ["2026-12-16", "2026-12-17"] and tsv[1][1]["optimistic"] == 56.15, tsv
     print("my projection import ok")
 
 

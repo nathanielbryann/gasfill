@@ -26,8 +26,8 @@ def check(doc):
     if not isinstance(doc.get("sources"), list):
         return ["'sources' must be a list"]
     ids = set()
-    if sum(1 for s in doc["sources"] if s.get("mine")) > 1:
-        errs.append("more than one source is marked mine; keep only the latest (older ones stay in git)")
+    if sum(1 for s in doc["sources"] if s.get("mine") and not s.get("archived")) > 1:
+        errs.append("more than one current mine source; mark the older ones archived")
     for k, s in enumerate(doc["sources"]):
         where = f"source {k} ({s.get('id', '?')})"
         for f in ("id", "org", "title", "published", "status", "series"):
