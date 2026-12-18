@@ -401,6 +401,22 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
     <div class="foot"><button class="btn sm" type="button" id="png-tm">Save PNG</button><button class="btn sm" type="button" id="dl-tm">Download CSV</button><span>7-day averages. Capacity is each terminal's declared send-out capacity (ALSI "DTRS").</span></div>
   </section>
 
+  <section class="panel" id="lngx" hidden>
+    <div class="chart-head"><h2>LNG: unloaded, sent out and entering the grid <span class="sub" id="lx-sub"></span></h2></div>
+    <p class="sub-p">Three views of the same LNG. <b>Unloaded</b> is LNG taken off ships into the terminals' tanks (imports), worked out from each terminal's daily inventory and send-out (ALSI): it comes in lumps, one cargo at a time. <b>Send-out</b> is the gas the terminals regasify into the grid (ALSI, reported by the terminal operators). <b>TSO entry</b> is the same flow as measured by the grid operators where each terminal connects (ENTSOG Transparency Platform); it should match send-out closely.</p>
+    <div class="kpis" id="lx-kpis"></div>
+    <div class="ctrl" style="flex-wrap:wrap;gap:8px 12px">
+      <div class="seg seg-sm" id="lx-range" role="group" aria-label="Period"><button type="button" data-v="90">3M</button><button type="button" data-v="182">6M</button><button type="button" data-v="365">1Y</button><button type="button" data-v="730">2Y</button></div>
+      <div class="seg seg-sm" id="lx-unl" role="group" aria-label="Unloaded"><button type="button" data-v="day">Unloaded per day</button><button type="button" data-v="7">Unloaded, 7-day average</button></div>
+    </div>
+    <div class="key" id="lx-key"></div>
+    <div class="chart-wrap" id="lx-chart"></div>
+    <div class="foot"><button class="btn sm" type="button" id="png-lx">Save PNG</button><button class="btn sm" type="button" id="dl-lx">Download CSV</button><span id="lx-foot"></span></div>
+    <h3 class="ph-h3">By month <span id="lx-t-sub"></span></h3>
+    <div class="tbl-scroll"><table id="lx-table"><thead></thead><tbody></tbody></table></div>
+    <p class="map-note" style="margin:8px 0 0;max-width:none">Unloaded = change in LNG inventory + send-out, per terminal and day; small negative values (boil-off, reloading, reporting changes) are shown as zero, and a run of days with more than 300 GWh unloaded at a terminal is counted as one cargo (an estimate: FSRUs may take part cargoes, and two ships on consecutive days count once). TSO entry flows are reported by the TSOs to ENTSOG under Regulation (EC) 715/2009; when several operators report the same point, one is used. "4 countries" = DE + NL + IT + FR, the countries with TSO data here.</p>
+  </section>
+
   <section class="panel" id="dem" hidden>
     <div class="chart-head"><h2>Storage vs demand <span class="sub" id="dm-sub"></span></h2></div>
     <div class="ctrl" hidden><span class="lbl">Country</span><div class="chips" id="dm-chips"></div></div>
@@ -880,14 +896,14 @@ function setDate(d, opts = {}) {
   $('#d-slider').value = daysBetween(FIRST, d);
   $('#snap-title').textContent = fmtDay(d);
   renderKpis(); renderSnapView(); renderTable();
-  if (!opts.light) { renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); }
+  if (!opts.light) { renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderLngx(); }
 }
 function initDate() {
   const sl = $('#d-slider'), inp = $('#d-input');
   sl.max = daysBetween(FIRST, LAST); inp.min = FIRST; inp.max = LAST;
   let raf = 0;
   sl.addEventListener('input', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setDate(addDays(FIRST, +sl.value), {light: true})); });
-  sl.addEventListener('change', () => { renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); });
+  sl.addEventListener('change', () => { renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderLngx(); });
   inp.addEventListener('change', () => { if (inp.value) setDate(inp.value); });
   $('#d-prev').addEventListener('click', () => setDate(addDays(ST.date, -1)));
   $('#d-next').addEventListener('click', () => setDate(addDays(ST.date, 1)));
@@ -905,7 +921,7 @@ function initDate() {
   }
   $('#d-ticks').innerHTML = ticks.join('');
 }
-function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; } $('#d-play').textContent = '▶ Play'; renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); }
+function stopPlay() { if (playTimer) { clearInterval(playTimer); playTimer = null; } $('#d-play').textContent = '▶ Play'; renderInsights(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderLngx(); }
 
 /* ---------- map and ranking ---------- */
 const FULL_BREAKS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
@@ -2292,6 +2308,83 @@ function initRate() {
 
 /* ---------- LNG terminals ---------- */
 let TM = null;   // lng_terminals.json
+let TSO = null;  // lng_tso.json: TSO entry flows at LNG terminals (ENTSOG), GWh/d by country
+
+/* ---------- LNG: unloaded (from terminal inventories), send-out (ALSI) and TSO entry (ENTSOG) ---------- */
+const LX = {range: String(lsGet('lx-range', '90')), unl: lsGet('lx-unl', 'day') === '7' ? '7' : 'day'};
+const LX_C = ['DE', 'NL', 'IT', 'FR'];
+const lxCodes = code => LX_C.includes(code) ? [code] : LX_C;   // EU and others: the four countries with TSO data
+const lxName = code => LX_C.includes(code) ? cname(code) : '4 countries (DE, NL, IT, FR)';
+function tsoVal(cc, d) { if (!TSO) return null; const a = TSO.series[cc]; if (!a) return null; const i = daysBetween(TSO.start, d); return i >= 0 && i < a.length ? a[i] : null; }
+function lxTerms(cc) { return TM.meta.terminals.filter(t => t.country === cc).map(t => t.id); }
+function lxUnloadedT(id, d) {   // LNG unloaded at one terminal on day d, GWh: inventory change + send-out
+  const i1 = tval(id, 'inv', d), i0 = tval(id, 'inv', addDays(d, -1)), so = tval(id, 'sendOut', d);
+  return ok(i1) && ok(i0) && ok(so) ? i1 - i0 + so : null;
+}
+function lxDay(codes, d) {   // {unl, so, tso, cargo} summed over countries
+  let unl = null, so = null, tso = null, cargo = 0, nT = 0, nO = 0;
+  for (const cc of codes) {
+    for (const id of lxTerms(cc)) { const u = lxUnloadedT(id, d); if (ok(u)) { unl = (unl || 0) + Math.max(0, u); const up = lxUnloadedT(id, addDays(d, -1)); if (u > 300 && !(ok(up) && up > 300)) cargo++; } }   // a cargo unloaded over two days counts once
+    const v = lval(cc, 'sendOut', d); if (ok(v)) { so = (so || 0) + v; nO++; }
+    const t = tsoVal(cc, d); if (ok(t)) { tso = (tso || 0) + t; nT++; }
+  }
+  return {unl, so: nO === codes.length ? so : null, tso: nT === codes.length ? tso : null, cargo};
+}
+function lxSum(codes, d0, d1) { const r = {unl: 0, so: 0, tso: 0, cargo: 0, nu: 0, ns: 0, nt: 0}; for (let d = d0; d <= d1; d = addDays(d, 1)) { const x = lxDay(codes, d); if (ok(x.unl)) { r.unl += x.unl; r.nu++; } if (ok(x.so)) { r.so += x.so; r.ns++; } if (ok(x.tso)) { r.tso += x.tso; r.nt++; } r.cargo += x.cargo; } return r; }
+function renderLngx() {
+  if (!S || !L || !TM) return;
+  const codes = lxCodes(ST.code), end = L.end < LAST ? L.end : LAST, n = +LX.range, d0 = addDays(end, -(n - 1));
+  segInitPaint('#lx-range', LX.range); segInitPaint('#lx-unl', LX.unl);
+  $('#lx-sub').textContent = lxName(ST.code) + ' · GWh/d · to ' + fmtDay(end) + (TSO ? ' · TSO data to ' + fmtDay(TSO.end) : '');
+  // tiles: the last 30 days against the same days a year earlier
+  const a0 = addDays(end, -29), cur = lxSum(codes, a0, end), prev = lxSum(codes, yearsAgo(a0, 1), yearsAgo(end, 1));
+  const yoy = (a, b) => b > 0 ? ' · ' + fmtS((a / b - 1) * 100, 0) + '% YoY' : '';
+  const tiles = [
+    ['Unloaded, last 30 days', fmtN(cur.unl / 1000, 1) + '<small> TWh</small>', '≈ ' + cur.cargo + ' cargoes' + (prev.cargo ? ' (' + prev.cargo + ' a year ago)' : '') + yoy(cur.unl, prev.unl)],
+    ['Send-out, last 30 days', fmtN(cur.so / 1000, 1) + '<small> TWh</small>', fmtN(cur.ns ? cur.so / cur.ns : null, 0) + ' GWh/d' + yoy(cur.so, prev.so)],
+    ['TSO entry, last 30 days', cur.nt ? fmtN(cur.tso / 1000, 1) + '<small> TWh</small>' : '–', cur.nt ? (cur.so > 0 && cur.nt === cur.ns ? fmtS((cur.tso / cur.so - 1) * 100, 1) + '% vs send-out' : cur.nt + ' days') + yoy(cur.tso, prev.tso) : 'no TSO data for these days'],
+    ['Unloaded vs sent out', fmtS((cur.unl - cur.so) / 1000, 1) + '<small> TWh</small>', cur.unl >= cur.so ? 'more arrived than was sent out: tanks filled' : 'more sent out than arrived: tanks drawn down'],
+  ];
+  $('#lx-kpis').innerHTML = tiles.map(([l, v, s2]) => '<div class="kpi"><span class="l">' + esc(l) + '</span><span class="v">' + v + '</span><span class="s">' + esc(s2) + '</span></div>').join('');
+  // chart
+  const dates = Array.from({length: n}, (_, i) => addDays(d0, i)), rows = dates.map(d => lxDay(codes, d));
+  const unl = rows.map(r => r.unl), so = rows.map(r => r.so), tso = rows.map(r => r.tso);
+  const avg7 = unl.map((_, i) => { let sm = 0, k = 0; for (let j = Math.max(0, i - 6); j <= i; j++) if (ok(unl[j])) { sm += unl[j]; k++; } return k ? sm / k : null; });
+  const series = [];
+  if (LX.unl === '7') series.push({name: 'Unloaded (7-day avg)', vals: avg7, color: 'var(--s3)', width: 2});
+  series.push({name: 'Send-out (ALSI)', vals: so, color: 'var(--ink)', width: 2.25});
+  if (TSO) series.push({name: 'TSO entry (ENTSOG)', vals: tso, color: 'var(--s2)', width: 1.75, dash: '5 3'});
+  const bars = LX.unl === 'day' ? unl.map((v, i) => ({a: i, b: i, v})) : [];
+  const ticks = dates.map((t, i) => n <= 120 ? (['01', '15'].includes(t.slice(8)) ? [i, fmtDM(t)] : null) : (t.slice(8) === '01' && (n <= 400 || +t.slice(5, 7) % 3 === 1) ? [i, MON[+t.slice(5, 7) - 1] + (t.slice(5, 7) === '01' ? ' ' + t.slice(2, 4) : '')] : null)).filter(Boolean);
+  $('#lx-key').innerHTML = (LX.unl === 'day' ? '<span><i class="box" style="background:var(--inj)"></i>Unloaded per day (imports)</span>' : '<span><i style="background:var(--s3)"></i>Unloaded, 7-day average</span>') +
+    '<span><i style="background:var(--ink);height:3px"></i>Send-out (ALSI)</span>' + (TSO ? '<span><i class="dash" style="background:repeating-linear-gradient(90deg, var(--s2) 0 4px, transparent 4px 7px)"></i>TSO entry (ENTSOG)</span>' : '');
+  plot($('#lx-chart'), {n, series, bars, xTicks: ticks, unit: 'GWh/d', zero: true, padR: 20, H: ($('#lx-chart').clientWidth || 600) < 520 ? 240 : 300, aria: 'LNG unloaded, send-out and TSO entry for ' + lxName(ST.code),
+    tip: i => { const r = rows[i]; return '<b>' + fmtDay(dates[i]) + '</b><br>' + swatch('var(--inj)') + 'Unloaded <b>' + fmtN(r.unl, 0) + '</b>' + (r.cargo ? ' <span class="mut">(' + r.cargo + ' cargo' + (r.cargo > 1 ? 'es' : '') + ')</span>' : '') +
+      '<br>' + swatch('var(--ink)') + 'Send-out <b>' + fmtN(r.so, 0) + '</b>' + (TSO ? '<br>' + swatch('var(--s2)') + 'TSO entry <b>' + fmtN(r.tso, 0) + '</b>' + (ok(r.tso) && r.so > 0 ? ' <span class="mut">' + fmtS((r.tso / r.so - 1) * 100, 1) + '%</span>' : '') : '') + ' <span class="mut">GWh/d</span>'; },
+  });
+  $('#lx-foot').textContent = 'Sources: GIE ALSI (terminal operators) for inventory and send-out; ENTSOG Transparency Platform (TSOs) for entry flows.';
+  // table: the last 12 months
+  $('#lx-t-sub').textContent = lxName(ST.code) + ' · TWh per month';
+  $('#lx-table thead').innerHTML = '<tr><th>Month</th><th class="num">Unloaded<small>TWh</small></th><th class="num">Cargoes<small>est.</small></th><th class="num">Send-out<small>TWh</small></th><th class="num">TSO entry<small>TWh</small></th><th class="num">TSO vs send-out<small>%</small></th><th class="num">Send-out YoY<small>%</small></th></tr>';
+  let body = '';
+  for (let k = 0; k < 13; k++) {
+    const m0 = addMonths(end.slice(0, 7), -k) + '-01', mEnd = addDays(addMonths(m0.slice(0, 7), 1) + '-01', -1), m1 = mEnd < end ? mEnd : end;
+    const r = lxSum(codes, m0, m1), p = lxSum(codes, yearsAgo(m0, 1), yearsAgo(m1, 1));
+    body += '<tr><td>' + MON[+m0.slice(5, 7) - 1] + ' ' + m0.slice(0, 4) + (m1 < mEnd ? ' <span class="est">to ' + fmtDM(m1) + '</span>' : '') + '</td><td class="num">' + fmtN(r.unl / 1000, 1) + '</td><td class="num">' + r.cargo + '</td><td class="num">' + fmtN(r.so / 1000, 1) + '</td>' +
+      '<td class="num">' + (r.nt ? fmtN(r.tso / 1000, 1) : '–') + '</td><td class="num">' + (r.nt && r.nt === r.ns && r.so > 0 ? fmtS((r.tso / r.so - 1) * 100, 1) : '–') + '</td><td class="num">' + (p.so > 0 ? fmtS((r.so / p.so - 1) * 100, 0) : '–') + '</td></tr>';
+  }
+  $('#lx-table tbody').innerHTML = body;
+}
+function initLngx() {
+  segInit('#lx-range', LX.range, v => { LX.range = v; lsSet('lx-range', v); renderLngx(); });
+  segInit('#lx-unl', LX.unl, v => { LX.unl = v; lsSet('lx-unl', v); renderLngx(); });
+  $('#png-lx').addEventListener('click', () => savePNG({name: 'lng-unloaded-sendout-tso-' + ST.code, title: 'LNG unloaded, send-out and TSO entry · ' + lxName(ST.code), sub: 'GWh/d', blocks: [{el: $('#lx-chart'), keyEl: $('#lx-key')}], foot: 'GIE ALSI · ENTSOG Transparency Platform · Gasfill'}));
+  $('#dl-lx').addEventListener('click', () => {
+    const codes = lxCodes(ST.code), end = L.end < LAST ? L.end : LAST, out = [['date', 'unloaded_gwh', 'cargoes_est', 'sendout_alsi_gwh_d', 'tso_entry_gwh_d']];
+    for (let d = addDays(end, -(+LX.range - 1)); d <= end; d = addDays(d, 1)) { const r = lxDay(codes, d); out.push([d, ok(r.unl) ? Math.round(r.unl * 10) / 10 : null, r.cargo, r.so, r.tso]); }
+    saveCSV('lng-' + ST.code + '-' + LX.range + 'd.csv', out);
+  });
+}
 const TMS = {code: null, preset: lsGet('tm-preset', '1y'), pin: null, pinFor: null, all: false};
 function tval(id, key, d) {
   const s = TM.series[id]; if (!s || !s[key]) return null;
@@ -2692,7 +2785,7 @@ const TABS = [
   {id: 'today', label: 'Today', secs: ['#snap', '#ins-panel', '#tbl']},
   {id: 'winter', label: 'This winter', secs: ['#winter', '#rate', '#flows']},
   {id: 'outlook', label: 'Outlook', secs: ['#outlook', '#proj']},
-  {id: 'supply', label: 'Supply & demand', secs: ['#terms', '#dem']},
+  {id: 'supply', label: 'Supply & demand', secs: ['#terms', '#lngx', '#dem']},
   {id: 'history', label: 'History', secs: ['#season', '#hist']},
   {id: 'about', label: 'About', secs: ['#method']},
 ];
@@ -2700,7 +2793,7 @@ const TAB_OF = Object.fromEntries(TABS.flatMap(t => t.secs.map(sec => [sec, t.id
 const TAB = {cur: (() => { const h = location.hash.slice(1), m = lsGet('tab', 'today'); return TABS.some(t => t.id === h) ? h : TABS.some(t => t.id === m) ? m : 'today'; })(), dirty: new Set()};
 // a section is drawn only while its tab is open; a change made meanwhile marks it, and it is drawn when its tab opens
 const DRAW = {renderKpis: '#snap', renderSnapView: '#snap', renderInsights: '#ins-panel', renderTable: '#tbl', renderWinter: '#winter', renderOutlook: '#outlook', renderProj: '#proj',
-  renderChips: '#season', renderSeason: '#season', renderDemand: '#dem', renderFlows: '#flows', renderRate: '#rate', renderTerms: '#terms', renderHist: '#hist'};
+  renderChips: '#season', renderSeason: '#season', renderDemand: '#dem', renderFlows: '#flows', renderRate: '#rate', renderTerms: '#terms', renderLngx: '#lngx', renderHist: '#hist'};
 for (const [fn, sec] of Object.entries(DRAW)) {
   const f = window[fn];
   window[fn] = function () { if (TAB_OF[sec] !== TAB.cur) { TAB.dirty.add(fn); return; } return f.apply(this, arguments); };
@@ -2734,7 +2827,7 @@ $('#g-my').addEventListener('click', e => { const b = e.target.closest('button')
 function selectCountry(code, scroll) {
   if (!S.series[code]) return;
   ST.code = code; lsSet('code', code);
-  renderBarChips(); renderChips(); renderTable(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderHist();
+  renderBarChips(); renderChips(); renderTable(); renderWinter(); renderOutlook(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderLngx(); renderHist();
   if (scroll) {   // from the map or the Countries table: open its seasonal curve and history
     showTab('history');
     const y = $('#season').getBoundingClientRect().top + window.scrollY - $('#tabbar').offsetHeight - 10;
@@ -2743,7 +2836,7 @@ function selectCountry(code, scroll) {
 }
 function renderAll() {
   if (!S) return;
-  renderKpis(); renderSnapView(); renderInsights(); renderTable(); renderWinter(); renderOutlook(); renderProj(); renderChips(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderHist();
+  renderKpis(); renderSnapView(); renderInsights(); renderTable(); renderWinter(); renderOutlook(); renderProj(); renderChips(); renderSeason(); renderDemand(); renderFlows(); renderRate(); renderTerms(); renderLngx(); renderHist();
 }
 let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderAll, 150); });
@@ -2751,7 +2844,7 @@ window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(rend
 async function getJSON(url, cache) { const r = await fetch(url, {cache}); if (!r.ok) throw new Error(url + ' HTTP ' + r.status); return r.json(); }
 async function boot() {
   const bust = '?v=' + Math.floor(Date.now() / 600000);   // new data at most every 10 minutes
-  const [st, tf, mp, ln, tm, dm, pj] = await Promise.allSettled([getJSON('data/storage.json' + bust, 'no-cache'), getJSON('data/ttf.json' + bust, 'no-cache'), getJSON('data/countries-map.json?v=1', 'force-cache'), getJSON('data/lng.json' + bust, 'no-cache'), getJSON('data/lng_terminals.json' + bust, 'no-cache'), getJSON('data/demand.json' + bust, 'no-cache'), getJSON('data/projections.json' + bust, 'no-cache')]);
+  const [st, tf, mp, ln, tm, dm, pj, ts] = await Promise.allSettled([getJSON('data/storage.json' + bust, 'no-cache'), getJSON('data/ttf.json' + bust, 'no-cache'), getJSON('data/countries-map.json?v=1', 'force-cache'), getJSON('data/lng.json' + bust, 'no-cache'), getJSON('data/lng_terminals.json' + bust, 'no-cache'), getJSON('data/demand.json' + bust, 'no-cache'), getJSON('data/projections.json' + bust, 'no-cache'), getJSON('data/lng_tso.json' + bust, 'no-cache')]);
   if (dm.status === 'fulfilled' && dm.value.series && Object.keys(dm.value.series).length) { DM = dm.value; DM.idx = Object.fromEntries(DM.months.map((m, i) => [m, i])); DM.flags = DM.flags || {}; }
   if (tf.status === 'fulfilled') { TTF = tf.value; $('#ttf-src').textContent = TTF.source + ', ' + TTF.unit + '.'; }
   if (ln.status === 'fulfilled' && ln.value.series && Object.keys(ln.value.series).length) L = ln.value;
@@ -2773,6 +2866,8 @@ async function boot() {
   LAST = END;
   ['#snap', '#ins-panel', '#tbl', '#winter', '#outlook', '#season', '#flows', '#rate', '#hist'].forEach(id => { $(id).hidden = false; });
   if (TM) $('#terms').hidden = false;
+  if (ts.status === 'fulfilled' && ts.value.series) TSO = ts.value;
+  if (L && TM) { $('#lngx').hidden = false; initLngx(); }
   if (DM) $('#dem').hidden = false;
   else document.querySelectorAll('#s-metric [data-v="demE"], #h-metric [data-v="demE"]').forEach(b => b.remove());
   if (pj.status === 'fulfilled' && pj.value.sources && pj.value.sources.length) { PJ = pj.value; $('#proj').hidden = false; initProj(); }

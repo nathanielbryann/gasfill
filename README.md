@@ -110,3 +110,4 @@ with one value per day from `start` (null where missing), plus `status` as one c
 
 Method notes (5-year average, net flow, days of consumption, the filling target and its legal
 basis) are on the page under *Method and sources*.
+- `site/data/lng_tso.json` holds the TSOs' daily LNG entry flows (GWh/d) for DE, NL, IT and FR from the ENTSOG Transparency Platform, fetched by `scripts/fetch_entsog.py` in the daily update. The site compares them with ALSI send-out and with LNG unloaded (worked out from terminal inventories).

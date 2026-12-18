@@ -145,7 +145,7 @@ def main(argv=None):
                 arr[i] = round(v / 1e6, 2)   # kWh/d -> GWh/d
         series[cc] = arr
     doc = {"meta": {"source": "ENTSOG Transparency Platform, Physical Flow at LNG terminal entry points (https://transparency.entsog.eu)",
-                    "unit": "GWh/d", "generated": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "points": used},
+                    "unit": "GWh/d", "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "points": used},
            "start": start, "end": d1, "series": series}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(doc, f, separators=(",", ":"))
