@@ -1246,7 +1246,7 @@ function pjMarker(c, x, y, r, fill, stroke) {
   return '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2" stroke-linejoin="round"';
 }
 function pjPlot(box, o) {
-  const W0 = Math.max(320, box.clientWidth || 640), H = o.H, padL = 46, padR = W0 < 520 ? 100 : 142, padT = 18, padB = 26, Z = !!o.zoom;
+  const W0 = Math.max(320, box.clientWidth || 640), H = o.H, padL = 46, padR = W0 < 520 ? 104 : 160, padT = 18, padB = 26, Z = !!o.zoom;
   // zoomed: 1 March to mid-April, with the y-axis fitted to what is in that window
   const yr = o.eow.slice(0, 4), x0 = Z ? yr + '-03-01' : o.x0, x1 = Z ? (yr + '-04-15' < o.x1 ? yr + '-04-15' : o.x1) : o.x1, inW = d => d >= x0 && d <= x1;
   const n = daysBetween(x0, x1) + 1, iw = W0 - padL - padR, ih = H - padT - padB, xd = d => padL + daysBetween(x0, d) / (n - 1) * iw;
@@ -1271,11 +1271,11 @@ function pjPlot(box, o) {
   // case averages for 31 March, drawn past the right edge of the plot so they never sit on a source's mark; labels pushed apart
   const bx = W0 - padR + 8, labs = o.avgs.map(a => ({...a, ly: y(a.v) + 4})).sort((p, q) => p.ly - q.ly);
   for (let i = 1; i < labs.length; i++) if (labs[i].ly - labs[i - 1].ly < 13) labs[i].ly = labs[i - 1].ly + 13;
-  if (labs.length) s += '<text x="' + bx + '" y="' + (padT + 10) + '" font-size="11" fill="var(--muted)">avg ' + fmtDM(o.eow) + '</text>';
+  if (labs.length) s += '<text x="' + bx + '" y="' + (padT + 10) + '" font-size="11" fill="var(--muted)">' + (o.avgHead || 'avg ' + fmtDM(o.eow)) + '</text>';
   for (const a of labs) { const ty = y(a.v), by = a.ly - 4;   // when labels were pushed apart, a thin leader joins the true level to the bar
     if (Math.abs(by - ty) > 1) s += '<path d="M' + (bx - 6) + ',' + ty.toFixed(1) + 'L' + bx + ',' + by.toFixed(1) + '" fill="none" stroke="' + a.c + '" stroke-width="1.5"/>';
     s += '<line x1="' + bx + '" x2="' + (bx + 18) + '" y1="' + by.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke="' + a.c + '" stroke-width="4" stroke-linecap="round"/>' +
-      '<text x="' + (bx + 24) + '" y="' + a.ly.toFixed(1) + '" font-size="11.5" font-weight="700" fill="var(--ink)">' + esc(W0 < 520 ? ({optimistic: 'opt.', conservative: 'cons.'}[a.label] || a.label) : a.label) + ' ' + fmtN(a.v, 0) + '%</text>'; }
+      '<text x="' + (bx + 24) + '" y="' + a.ly.toFixed(1) + '" font-size="11.5" font-weight="700" fill="var(--ink)">' + esc(W0 < 520 ? ({optimistic: 'opt.', conservative: 'cons.'}[a.label] || a.label) : a.label) + ' ' + fmtN(a.v, W0 < 520 ? 0 : a.dp || 0) + '%</text>'; }
   const MS = o.marks.filter(M => inW(M.d)), orgs = [...new Set(MS.map(M => M.g))], K = orgs.length;
   const sp = Z ? Math.min(52, (xd(x1) - xd(x0)) * 0.6 / Math.max(1, K)) : 0, mx = M => Z ? xd(o.eow) + (orgs.indexOf(M.g) - (K - 1) / 2) * sp : xd(M.d);
   const roomy = sp >= 30;   // names and values only when the columns are wide enough
@@ -1346,7 +1346,10 @@ function renderProj() {
   }
   marks.sort((a, b) => (a.case === 'base' ? 1 : 0) - (b.case === 'base' ? 1 : 0));
   lines.sort((a, b) => a.z - b.z);   // my base path on top
-  const avgs = CASES.filter(c => shown(c) && ST3[c]).map(c => ({v: ST3[c].avg, c: CASE_COL[c], label: CASE_NAME[c].toLowerCase()}));
+  // right-edge labels: your own 31 March values when your projection is shown, else the case averages
+  const avgs = M ? CASES.filter(c => shown(c) && M.ser[c] && ok(M.at(c, W.eow))).map(c => ({v: M.at(c, W.eow), c: MYCOL[c], label: c, dp: 1}))
+    : CASES.filter(c => shown(c) && ST3[c]).map(c => ({v: ST3[c].avg, c: CASE_COL[c], label: CASE_NAME[c].toLowerCase()}));
+  const avgHead = (M ? 'mine ' : 'avg ') + fmtDM(W.eow);
   avgs.forEach(a => ymax.push(a.v));
   const band = R ? {days: Array.from({length: R.n + 1}, (_, i) => addDays(R.d, i)), lo: R.lo, hi: R.hi} : null;
   if (band) band.hi.forEach(v => ymax.push(v));
@@ -1360,10 +1363,10 @@ function renderProj() {
   $('#pj-key').innerHTML = (hasA ? '<span><i style="background:var(--muted);height:4px"></i>Actual</span>' : '') +
     orgsShown.map(o => '<span title="' + esc(o) + '"><i style="background:' + col.get(o) + '"></i>' + esc(pjOrg(PJ.sources.find(s => s.org === o))) + '</span>').join('') +
     (mine ? CASES.filter(shown).map(c => '<span><i style="background:' + MYCOL[c] + ';height:' + (c === 'base' ? 5 : 4) + 'px"></i>My ' + c + '</span>').join('') + (myBand ? '<span><i class="box" style="background:var(--my-band)"></i>My range</span>' : '') + (pv ? '<span><i class="dash" style="background:repeating-linear-gradient(90deg, var(--my-b) 0 4px, transparent 4px 7px)"></i>Previous forecast, ' + esc(fmtDM(pv.published)) + ' (dashed)</span>' : '') : '') +
-    avgs.map(a => '<span><i style="background:' + a.c + ';height:4px"></i>' + esc(CASE_NAME[CASES.find(c => CASE_COL[c] === a.c)]) + ' average</span>').join('') +
+    (M ? '' : avgs.map(a => '<span><i style="background:' + a.c + ';height:4px"></i>' + esc(CASE_NAME[CASES.find(c => CASE_COL[c] === a.c)]) + ' average</span>').join('')) +
     (band ? '<span><i class="box" style="background:var(--band)"></i>Gasfill what-if range</span>' : '') +
     '<span class="mut">● base · ▲ optimistic · ▼ conservative</span>';
-  pjPlot($('#pj-chart'), {x0: W.x0, x1: W.x1, eow: W.eow, zoom: PJS.zoom === 'eow', actual, lines, marks, band, bands: myBand ? [myBand] : [], avgs, ymax, H: ($('#pj-chart').clientWidth || 600) < 520 ? 250 : 320, aria: 'EU gas storage projections, winter ' + W.label,
+  pjPlot($('#pj-chart'), {x0: W.x0, x1: W.x1, eow: W.eow, zoom: PJS.zoom === 'eow', avgHead, actual, lines, marks, band, bands: myBand ? [myBand] : [], avgs, ymax, H: ($('#pj-chart').clientWidth || 600) < 520 ? 250 : 320, aria: 'EU gas storage projections, winter ' + W.label,
     tip: d => { let h = '<b>' + fmtDay(d) + '</b>'; const a = hasA ? val(region, 'full', d) : null;
       if (ok(a) && d <= LAST) h += '<br>' + swatch('var(--muted)') + 'Actual <b>' + fmtN(a, 1) + '%</b>';
       if (band && d >= band.days[0] && d <= W.eow) { const i = daysBetween(band.days[0], d); h += '<br><span class="mut">Gasfill what-if ' + fmtN(R.med[i], 1) + '% (' + fmtN(R.lo[i], 0) + '–' + fmtN(R.hi[i], 0) + ')</span>'; }
