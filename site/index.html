@@ -1299,10 +1299,16 @@ function renderProj() {
   const lines = [], marks = [], ymax = actual.map(p => p[1]);
   for (const r of rows) {
     if (!shown(r.x.case)) continue;
-    const P = pjPts(r.e.s, r.x); P.forEach(p => ymax.push(p[1]));
+    const P = pjPts(r.e.s, r.x);
     const tt = pjOrg(r.e.s) + ' · ' + CASE_NAME[r.x.case] + ': ' + r.x.scenario + ' · published ' + fmtPub(r.e.s.published) + (r.e.s.status === 'draft' ? ' · draft' : '');
-    if (P.length > 1) lines.push({P, c: r.c, w: r.e.s.mine ? (r.x.case === 'base' ? 4 : 3) : r.x.case === 'base' ? 2 : 1.25, op: r.x.case === 'base' || r.e.s.mine ? 1 : 0.6, z: (r.e.s.mine ? 2 : 0) + (r.x.case === 'base' ? 1 : 0)});
-    else if (P.length === 1) marks.push({d: P[0][0], v: P[0][1], c: r.c, case: r.x.case, t: tt + ': ' + (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(P[0][1], 1) + '%'});
+    if (r.e.s.mine) {   // only your own projection is drawn as a path
+      P.forEach(p => ymax.push(p[1]));
+      if (P.length > 1) lines.push({P, c: r.c, w: r.x.case === 'base' ? 4 : 3, op: 1, z: r.x.case === 'base' ? 1 : 0});
+      continue;
+    }
+    // other sources: one mark at the end of winter (a monthly path is read at 31 Mar)
+    const pt = P.length === 1 ? P[0] : P.length > 1 ? [W.eow, pjAt(r.e.s, r.x, W.eow)] : null;
+    if (pt && ok(pt[1])) { ymax.push(pt[1]); marks.push({d: pt[0], v: pt[1], c: r.c, case: r.x.case, t: tt + ': ' + (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(pt[1], 1) + '%'}); }
   }
   marks.sort((a, b) => (a.case === 'base' ? 1 : 0) - (b.case === 'base' ? 1 : 0));
   lines.sort((a, b) => a.z - b.z);   // my base path on top
@@ -1330,7 +1336,7 @@ function renderProj() {
       for (const c of CASES) for (const r of rows) { if (r.x.case !== c || !shown(c)) continue; const v = pjAt(r.e.s, r.x, d); if (ok(v)) h += '<br>' + swatch(r.c) + CASE_MARK[c] + ' ' + esc(pjOrg(r.e.s)) + ' · ' + esc(r.x.scenario) + ' <b>' + (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(v, 1) + '%</b>'; }
       if (Math.abs(daysBetween(W.eow, d)) <= 5) for (const a of avgs) h += '<br>' + swatch(a.c) + esc(a.label) + ' average <b>' + fmtN(a.v, 1) + '%</b>';
       return h; }});
-  $('#pj-foot').textContent = 'Paths are drawn through the dates each source gives; single values are marks on their date. bcm and TWh are converted to % of working gas volume (see Method).';
+  $('#pj-foot').textContent = 'Each source is one mark at the end of winter (a monthly path, like the Fed\'s, is read at 31 Mar); only your own projection is drawn as a path. bcm and TWh are converted to % of working gas volume (see Method).';
   // table, organised by case
   const gap = (v, ref) => ok(v) && ok(ref) ? fmtS(v - ref, 1) : '–', wg = pjWgv(region, W.eow);
   $('#pj-t-sub').textContent = fmtDay(W.eow) + ' · % of working gas volume · latest edition per organisation';
