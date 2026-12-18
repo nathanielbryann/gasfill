@@ -80,6 +80,13 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: python scripts/fetch_demand.py
 
+      - name: Fetch ENTSOG LNG entry flows (TSO)
+        if: steps.what.outputs.fetch == 'true'
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/fetch_entsog.py
+
       - name: Commit updated data
         if: steps.what.outputs.fetch == 'true'
         run: |
