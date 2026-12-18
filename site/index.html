@@ -373,6 +373,7 @@ tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
       <div class="seg seg-sm" id="pj-since" role="group" aria-label="Published within"><button type="button" data-v="1">1M</button><button type="button" data-v="2">2M</button><button type="button" data-v="3">3M</button><button type="button" data-v="all">All</button></div>
       <span class="lbl">Show</span>
       <div class="seg seg-sm" id="pj-show" role="group" aria-label="Cases"><button type="button" data-v="all">All cases</button><button type="button" data-v="base">● Base</button><button type="button" data-v="optimistic">▲ Optimistic</button><button type="button" data-v="conservative">▼ Conservative</button></div>
+      <div class="seg seg-sm" id="pj-zoom" role="group" aria-label="Zoom"><button type="button" data-v="full">Whole winter</button><button type="button" data-v="eow">Zoom on 31 Mar</button></div>
       <div class="chips push" id="pj-my"></div>
     </div>
     <div class="kpis" id="pj-kpis"></div>
@@ -1155,7 +1156,7 @@ $('#dl-season').addEventListener('click', () => {
 
 /* ---------- projections from other organisations (projections.json, added via chat with Claude) ---------- */
 let PJ = null;
-const PJS = {region: 'EU', since: ['1', '2', '3', 'all'].includes(String(lsGet('pj-since', 'all'))) ? String(lsGet('pj-since', 'all')) : 'all', show: lsGet('pj-show', 'all')};
+const PJS = {region: 'EU', since: ['1', '2', '3', 'all'].includes(String(lsGet('pj-since', 'all'))) ? String(lsGet('pj-since', 'all')) : 'all', show: lsGet('pj-show', 'all'), zoom: lsGet('pj-zoom', 'full') === 'eow' ? 'eow' : 'full'};
 const CASES = ['base', 'optimistic', 'conservative'];
 const CASE_NAME = {base: 'Base', optimistic: 'Optimistic', conservative: 'Conservative'};
 const CASE_COL = {base: 'var(--ink)', optimistic: '#10CE75', conservative: 'var(--my-c)'};    // case averages; base black, optimistic green, conservative red
@@ -1245,17 +1246,26 @@ function pjMarker(c, x, y, r, fill, stroke) {
   return '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2" stroke-linejoin="round"';
 }
 function pjPlot(box, o) {
-  const W0 = Math.max(320, box.clientWidth || 640), H = o.H, padL = 46, padR = 142, padT = 18, padB = 26;
-  const n = daysBetween(o.x0, o.x1) + 1, iw = W0 - padL - padR, ih = H - padT - padB, xd = d => padL + daysBetween(o.x0, d) / (n - 1) * iw;
-  let hi = Math.max(40, ...o.ymax.filter(ok)); const step = niceStep(hi, 5); hi = Math.min(100, Math.ceil(hi / step) * step);
-  const y = v => padT + (hi - Math.max(0, Math.min(hi, v))) / hi * ih;
+  const W0 = Math.max(320, box.clientWidth || 640), H = o.H, padL = 46, padR = W0 < 520 ? 100 : 142, padT = 18, padB = 26, Z = !!o.zoom;
+  // zoomed: 1 March to mid-April, with the y-axis fitted to what is in that window
+  const yr = o.eow.slice(0, 4), x0 = Z ? yr + '-03-01' : o.x0, x1 = Z ? (yr + '-04-15' < o.x1 ? yr + '-04-15' : o.x1) : o.x1, inW = d => d >= x0 && d <= x1;
+  const n = daysBetween(x0, x1) + 1, iw = W0 - padL - padR, ih = H - padT - padB, xd = d => padL + daysBetween(x0, d) / (n - 1) * iw;
+  let lo = 0, hi, step;
+  if (Z) {
+    const vs = o.marks.filter(M => inW(M.d)).map(M => M.v).concat(o.avgs.map(a => a.v));
+    for (const L of o.lines.concat([{P: o.actual}])) for (const p of L.P) if (inW(p[0])) vs.push(p[1]);
+    for (const B of (o.band ? [o.band] : []).concat(o.bands || [])) B.days.forEach((d, i) => { if (inW(d)) vs.push(B.lo[i], B.hi[i]); });
+    const v = vs.filter(ok), mn = v.length ? Math.min(...v) : 0, mx = v.length ? Math.max(...v) : 40;
+    step = niceStep(Math.max(6, mx - mn + 4), 7); lo = Math.max(0, Math.floor((mn - 1) / step) * step); hi = Math.min(100, Math.ceil((mx + 1) / step) * step);
+  } else { hi = Math.max(40, ...o.ymax.filter(ok)); step = niceStep(hi, 5); hi = Math.min(100, Math.ceil(hi / step) * step); }
+  const y = v => padT + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * ih;
   let s = '<svg width="' + W0 + '" height="' + H + '" viewBox="0 0 ' + W0 + ' ' + H + '" role="img" aria-label="' + esc(o.aria) + '">';
-  for (let t = 0; t <= hi + 1e-9; t += step) { const yy = y(t).toFixed(1); s += '<line x1="' + padL + '" x2="' + (W0 - padR) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line)"/><text x="' + (padL - 8) + '" y="' + (+yy + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + t + '</text>'; }
+  for (let t = lo; t <= hi + 1e-9; t += step) { const yy = y(t).toFixed(1); s += '<line x1="' + padL + '" x2="' + (W0 - padR) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line)"/><text x="' + (padL - 8) + '" y="' + (+yy + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + t + '</text>'; }
   s += '<text x="' + (padL - 8) + '" y="' + (padT - 6) + '" text-anchor="end" font-size="11" fill="var(--muted)">%</text>';
-  for (let d = o.x0; d <= o.x1; d = addDays(d, 1)) if (d.slice(8) === '01') { const tx = xd(d); s += '<line x1="' + tx.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y1="' + (H - padB) + '" y2="' + (H - padB + 4) + '" stroke="var(--line-strong)"/><text x="' + (tx + 3).toFixed(1) + '" y="' + (H - 8) + '" font-size="11" fill="var(--muted)">' + MON[+d.slice(5, 7) - 1] + (d.slice(5, 7) === '01' ? ' ' + d.slice(2, 4) : '') + '</text>'; }
-  const ex = xd(o.eow); s += '<line x1="' + ex.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y1="' + padT + '" y2="' + (H - padB) + '" stroke="var(--line-strong)" stroke-dasharray="3 3"/><text x="' + (ex - 4).toFixed(1) + '" y="' + (padT + 10) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + fmtDM(o.eow) + '</text>';
-  for (const B of (o.band ? [o.band] : []).concat(o.bands || [])) { let a = '', b = ''; B.days.forEach((d, i) => { a += (i ? 'L' : 'M') + xd(d).toFixed(1) + ',' + y(B.hi[i]).toFixed(1); }); for (let i = B.days.length - 1; i >= 0; i--) b += 'L' + xd(B.days[i]).toFixed(1) + ',' + y(B.lo[i]).toFixed(1); s += '<path d="' + a + b + 'Z" fill="' + (B.fill || 'var(--band)') + '"/>'; }
-  const line = (P, c, w, op, dash) => { const Q = P.filter(p => p[0] >= o.x0 && p[0] <= o.x1); if (Q.length < 2) return ''; return '<path d="' + Q.map((p, i) => (i ? 'L' : 'M') + xd(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join('') + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + (op < 1 ? ' opacity="' + op + '"' : '') + '/>'; };
+  for (let d = x0; d <= x1; d = addDays(d, 1)) if (Z ? ['01', '15'].includes(d.slice(8)) : d.slice(8) === '01') { const tx = xd(d); s += '<line x1="' + tx.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y1="' + (H - padB) + '" y2="' + (H - padB + 4) + '" stroke="var(--line-strong)"/><text x="' + (tx + 3).toFixed(1) + '" y="' + (H - 8) + '" font-size="11" fill="var(--muted)">' + (Z ? fmtDM(d) : MON[+d.slice(5, 7) - 1]) + (!Z && d.slice(5, 7) === '01' ? ' ' + d.slice(2, 4) : '') + '</text>'; }
+  const ex = xd(o.eow); s += '<line x1="' + ex.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y1="' + padT + '" y2="' + (H - padB) + '" stroke="var(--line-strong)" stroke-dasharray="3 3"/>' + (Z ? '' : '<text x="' + (ex - 4).toFixed(1) + '" y="' + (padT + 10) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + fmtDM(o.eow) + '</text>');
+  for (const B of (o.band ? [o.band] : []).concat(o.bands || [])) { const I = B.days.map((d, i) => i).filter(i => inW(B.days[i])); if (I.length < 2) continue; let a = '', b = ''; I.forEach((i, k) => { a += (k ? 'L' : 'M') + xd(B.days[i]).toFixed(1) + ',' + y(B.hi[i]).toFixed(1); }); for (let k = I.length - 1; k >= 0; k--) b += 'L' + xd(B.days[I[k]]).toFixed(1) + ',' + y(B.lo[I[k]]).toFixed(1); s += '<path d="' + a + b + 'Z" fill="' + (B.fill || 'var(--band)') + '"/>'; }
+  const line = (P, c, w, op, dash) => { const Q = P.filter(p => inW(p[0])); if (Q.length < 2) return ''; return '<path d="' + Q.map((p, i) => (i ? 'L' : 'M') + xd(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join('') + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + (op < 1 ? ' opacity="' + op + '"' : '') + '/>'; };
   if (o.actual.length > 1) s += line(o.actual, 'var(--muted)', 3, 1);
   for (const L of o.lines) s += line(L.P, L.c, L.w, L.op, L.dash);
   // case averages for 31 March, drawn past the right edge of the plot so they never sit on a source's mark; labels pushed apart
@@ -1265,15 +1275,26 @@ function pjPlot(box, o) {
   for (const a of labs) { const ty = y(a.v), by = a.ly - 4;   // when labels were pushed apart, a thin leader joins the true level to the bar
     if (Math.abs(by - ty) > 1) s += '<path d="M' + (bx - 6) + ',' + ty.toFixed(1) + 'L' + bx + ',' + by.toFixed(1) + '" fill="none" stroke="' + a.c + '" stroke-width="1.5"/>';
     s += '<line x1="' + bx + '" x2="' + (bx + 18) + '" y1="' + by.toFixed(1) + '" y2="' + by.toFixed(1) + '" stroke="' + a.c + '" stroke-width="4" stroke-linecap="round"/>' +
-      '<text x="' + (bx + 24) + '" y="' + a.ly.toFixed(1) + '" font-size="11.5" font-weight="700" fill="var(--ink)">' + esc(a.label) + ' ' + fmtN(a.v, 0) + '%</text>'; }
-  for (const M of o.marks) { if (M.d < o.x0 || M.d > o.x1) continue; s += pjMarker(M.case, xd(M.d).toFixed(1), y(M.v).toFixed(1), 5, M.c, 'var(--surface)') + '><title>' + esc(M.t) + '</title>' + (M.case === 'base' ? '</circle>' : '</path>'); }
+      '<text x="' + (bx + 24) + '" y="' + a.ly.toFixed(1) + '" font-size="11.5" font-weight="700" fill="var(--ink)">' + esc(W0 < 520 ? ({optimistic: 'opt.', conservative: 'cons.'}[a.label] || a.label) : a.label) + ' ' + fmtN(a.v, 0) + '%</text>'; }
+  const MS = o.marks.filter(M => inW(M.d)), orgs = [...new Set(MS.map(M => M.g))], K = orgs.length;
+  const sp = Z ? Math.min(52, (xd(x1) - xd(x0)) * 0.6 / Math.max(1, K)) : 0, mx = M => Z ? xd(o.eow) + (orgs.indexOf(M.g) - (K - 1) / 2) * sp : xd(M.d);
+  const roomy = sp >= 30;   // names and values only when the columns are wide enough
+  if (Z && roomy) {   // organisation names over their column, on two rows when they would touch
+    orgs.forEach((g, k) => { const M = MS.find(q => q.g === g), X = mx(M); s += '<text x="' + X.toFixed(1) + '" y="' + (padT + 10 + (sp < 46 ? (k % 2) * 12 : 0)) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + M.c + '">' + esc(g) + '</text>'; });
+    for (const g of orgs) {   // values to the right of each mark, pushed apart within the column
+      const col = MS.filter(M => M.g === g).map(M => ({M, ly: y(M.v) + 4})).sort((p, q) => p.ly - q.ly);
+      for (let i = 1; i < col.length; i++) if (col[i].ly - col[i - 1].ly < 11) col[i].ly = col[i - 1].ly + 11;
+      for (const c of col) s += '<text x="' + (mx(c.M) + 8).toFixed(1) + '" y="' + c.ly.toFixed(1) + '" font-size="10.5" fill="var(--ink-2)">' + fmtN(c.M.v, 1) + '</text>';
+    }
+  }
+  for (const M of MS) s += pjMarker(M.case, mx(M).toFixed(1), y(M.v).toFixed(1), 5, M.c, 'var(--surface)') + '><title>' + esc(M.t) + '</title>' + (M.case === 'base' ? '</circle>' : '</path>');
   s += '<line class="xh" x1="0" x2="0" y1="' + padT + '" y2="' + (H - padB) + '" stroke="var(--ink-2)" visibility="hidden" pointer-events="none"/>';
   s += '<rect class="hit" x="' + padL + '" y="' + padT + '" width="' + iw + '" height="' + ih + '" fill="transparent"/></svg><div class="tip"></div>';
   box.innerHTML = s;
   const svg = box.querySelector('svg'), hit = box.querySelector('.hit'); svg.querySelectorAll('circle, path[stroke-linejoin="round"][fill^="var(--s"]').forEach(c => svg.appendChild(c));   // markers above the hover layer
   const xh = box.querySelector('.xh'), tip = box.querySelector('.tip');
   hit.addEventListener('pointermove', e => {
-    const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - box.getBoundingClientRect().left - padL) / iw * (n - 1)))), d = addDays(o.x0, i), xx = xd(d);
+    const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - box.getBoundingClientRect().left - padL) / iw * (n - 1)))), d = addDays(x0, i), xx = xd(d);
     xh.setAttribute('x1', xx); xh.setAttribute('x2', xx); xh.setAttribute('visibility', 'visible');
     tip.innerHTML = o.tip(d); tip.style.display = 'block';
     const tw = tip.offsetWidth || 200; tip.style.left = Math.min(Math.max(xx, tw / 2 + 4), W0 - tw / 2 - 4) + 'px'; tip.style.top = (padT + 4) + 'px'; tip.style.transform = 'translate(-50%, 0)';
@@ -1297,7 +1318,7 @@ function renderProj() {
   const wiMed = R ? R.med[R.n] : null;
   const lastA = hasA ? reportedDay(region, LAST) : null, aNow = lastA ? val(region, 'full', lastA) : null;
   $('#pj-sub').textContent = 'EU · winter ' + W.label + ' · ' + others.length + ' organisation' + (others.length === 1 ? '' : 's') + (mine ? ' + your own' : '');
-  ['since', 'show'].forEach(k => $('#pj-' + k).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(PJS[k]) ? 'true' : 'false')));
+  ['since', 'show', 'zoom'].forEach(k => $('#pj-' + k).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(PJS[k]) ? 'true' : 'false')));
   const caseTile = c => { const q = ST3[c];
     return [CASE_MARK[c] + ' ' + CASE_NAME[c], q ? fmtN(q.avg, 1) + '<small>% avg</small>' : '–',
       q ? fmtDM(W.eow) + ' · ' + (q.n > 1 ? 'median ' + fmtN(q.med, 1) + '% · ' + q.n + ' organisations · ' + fmtN(q.lo.v, 0) + '% (' + pjOrg(PJ.sources.find(s => s.org === q.lo.org)) + ') to ' + fmtN(q.hi.v, 0) + '% (' + pjOrg(PJ.sources.find(s => s.org === q.hi.org)) + ')' : 'one organisation (' + pjOrg(PJ.sources.find(s => s.org === q.lo.org)) + ')') : 'none in this period']; };
@@ -1321,7 +1342,7 @@ function renderProj() {
     }
     // other sources: one mark at the end of winter (a monthly path is read at 31 Mar)
     const pt = P.length === 1 ? P[0] : P.length > 1 ? [W.eow, pjAt(r.e.s, r.x, W.eow)] : null;
-    if (pt && ok(pt[1])) { ymax.push(pt[1]); marks.push({d: pt[0], v: pt[1], c: r.c, case: r.x.case, t: tt + ': ' + (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(pt[1], 1) + '%'}); }
+    if (pt && ok(pt[1])) { ymax.push(pt[1]); marks.push({d: pt[0], v: pt[1], c: r.c, case: r.x.case, g: pjOrg(r.e.s), t: tt + ': ' + (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(pt[1], 1) + '%'}); }
   }
   marks.sort((a, b) => (a.case === 'base' ? 1 : 0) - (b.case === 'base' ? 1 : 0));
   lines.sort((a, b) => a.z - b.z);   // my base path on top
@@ -1342,14 +1363,14 @@ function renderProj() {
     avgs.map(a => '<span><i style="background:' + a.c + ';height:4px"></i>' + esc(CASE_NAME[CASES.find(c => CASE_COL[c] === a.c)]) + ' average</span>').join('') +
     (band ? '<span><i class="box" style="background:var(--band)"></i>Gasfill what-if range</span>' : '') +
     '<span class="mut">● base · ▲ optimistic · ▼ conservative</span>';
-  pjPlot($('#pj-chart'), {x0: W.x0, x1: W.x1, eow: W.eow, actual, lines, marks, band, bands: myBand ? [myBand] : [], avgs, ymax, H: ($('#pj-chart').clientWidth || 600) < 520 ? 250 : 320, aria: 'EU gas storage projections, winter ' + W.label,
+  pjPlot($('#pj-chart'), {x0: W.x0, x1: W.x1, eow: W.eow, zoom: PJS.zoom === 'eow', actual, lines, marks, band, bands: myBand ? [myBand] : [], avgs, ymax, H: ($('#pj-chart').clientWidth || 600) < 520 ? 250 : 320, aria: 'EU gas storage projections, winter ' + W.label,
     tip: d => { let h = '<b>' + fmtDay(d) + '</b>'; const a = hasA ? val(region, 'full', d) : null;
       if (ok(a) && d <= LAST) h += '<br>' + swatch('var(--muted)') + 'Actual <b>' + fmtN(a, 1) + '%</b>';
       if (band && d >= band.days[0] && d <= W.eow) { const i = daysBetween(band.days[0], d); h += '<br><span class="mut">Gasfill what-if ' + fmtN(R.med[i], 1) + '% (' + fmtN(R.lo[i], 0) + '–' + fmtN(R.hi[i], 0) + ')</span>'; }
       for (const c of CASES) for (const r of rows) { if (r.x.case !== c || !shown(c)) continue; const v = pjAt(r.e.s, r.x, d); if (ok(v)) h += '<br>' + swatch(r.c) + CASE_MARK[c] + ' ' + esc(pjOrg(r.e.s)) + ' · ' + esc(r.x.scenario) + ' <b>' + (r.x.qual && r.x.qual !== '≈' ? r.x.qual : '') + fmtN(v, 1) + '%</b>'; }
       if (Math.abs(daysBetween(W.eow, d)) <= 5) for (const a of avgs) h += '<br>' + swatch(a.c) + esc(a.label) + ' average <b>' + fmtN(a.v, 1) + '%</b>';
       return h; }});
-  $('#pj-foot').textContent = 'Each source is one mark at the end of winter (a monthly path, like the Fed\'s, is read at 31 Mar); only your own projection is drawn as a path. bcm and TWh are converted to % of working gas volume (see Method).';
+  $('#pj-foot').textContent = (PJS.zoom === 'eow' ? 'Zoomed on 1 Mar–15 Apr. Every mark is a 31 March value; the marks are spread sideways by organisation so they don\'t overlap, with the value next to each. ' : '') + 'Each source is one mark at the end of winter (a monthly path, like the Fed\'s, is read at 31 Mar); only your own projection is drawn as a path. bcm and TWh are converted to % of working gas volume (see Method).';
   // table, organised by case
   const gap = (v, ref) => ok(v) && ok(ref) ? fmtS(v - ref, 1) : '–', wg = pjWgv(region, W.eow);
   $('#pj-t-sub').textContent = fmtDay(W.eow) + ' · % of working gas volume · latest edition per organisation';
@@ -1375,7 +1396,7 @@ function renderProj() {
 }
 function initProj() {
   const seg = (id, key) => $('#pj-' + id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => { PJS[key] = b.dataset.v; lsSet('pj-' + key, PJS[key]); renderProj(); }));
-  seg('since', 'since'); seg('show', 'show');
+  seg('since', 'since'); seg('show', 'show'); seg('zoom', 'zoom');
   $('#png-pj').addEventListener('click', () => savePNG({
     name: 'projections-EU', title: 'EU gas storage projections', sub: $('#pj-sub').textContent.replace(/^[^·]*· /, ''),
     blocks: [{el: $('#pj-chart'), keyEl: $('#pj-key')}], foot: 'Sources: see table on Gasfill · actual: GIE AGSI+ · Gasfill · data to ' + fmtDay(LAST),
