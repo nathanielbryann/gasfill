@@ -7,7 +7,7 @@
    "bcm": "billion cubic metres in storage (converted with the source's own capacity if given, else bcm_twh and AGSI working gas volume)",
    "TWh": "energy in storage (converted with AGSI working gas volume)"
   },
-  "updated": "2026-12-04",
+  "updated": "2026-12-18",
   "cases": {
    "base": "the source's central case",
    "optimistic": "more gas left in storage than the source's base case",
@@ -174,82 +174,230 @@
    "org": "IEA",
    "short": "IEA",
    "title": "Global Gas Security Review 2026 (incl. Gas Market Report Q4-2026)",
-   "url": "https://www.iea.org/reports/global-gas-security-review-2026/executive-summary",
+   "url": "https://www.iea.org/files/42bb838f-d20d-4815-8554-32146033967d/GlobalGasSecurityReview2026.pdf",
    "published": "2026-11-03",
    "access": "public",
    "status": "draft",
    "added": "2026-12-04",
-   "note": "Only one end-of-winter figure is stated in the text: storage 'could drop below 10% of working capacity' by end-March 2027 with colder weather and continued Hormuz disruption. The report's other cases (a chart, reportedly 33/25/15/7%) were not verified.",
+   "note": "Four simulation cases for EU storage at the end of the 2026/27 heating season (Winter outlook, pp. 73-74): LNG through Hormuz restarting in early January (Case 1) or disrupted until the end of Q1 2027 (Case 2), each with milder or colder weather. The IEA names no central case, so the two milder-weather cases are listed as optimistic and the two colder ones as conservative. Across the cases, stocks end between 8 and 34 bcm (p. 74); the executive summary's 'below 10%' is Case 2b.",
    "series": [
     {
      "region": "EU",
-     "scenario": "Cold weather + continued Hormuz disruption",
+     "scenario": "Case 1a: Hormuz LNG back in early January, milder weather",
+     "case": "optimistic",
+     "unit": "%",
+     "read": "text",
+     "where": "p. 73: 'close the heating season 33% full'",
+     "points": [
+      ["2027-03-31", 33]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Case 2a: Hormuz disrupted to end-Q1, milder weather",
+     "case": "optimistic",
+     "unit": "%",
+     "read": "text",
+     "where": "p. 74: 'close the heating season 25% full'",
+     "points": [
+      ["2027-03-31", 25]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Case 1b: Hormuz LNG back in early January, colder weather",
      "case": "conservative",
      "unit": "%",
-     "qual": "<",
      "read": "text",
-     "where": "Executive summary",
+     "where": "p. 73: 'close the heating season 15% full'",
      "points": [
-      ["2027-03-31", 10]
+      ["2027-03-31", 15]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Case 2b: Hormuz disrupted to end-Q1, colder weather",
+     "case": "conservative",
+     "unit": "%",
+     "read": "text",
+     "where": "p. 74: 'just 7% full'",
+     "points": [
+      ["2027-03-31", 7]
      ]
     }
-   ]
+   ],
+   "updated": "2026-12-18"
   },
   {
    "id": "entsog-wso-2026-10-08",
    "org": "ENTSOG",
    "short": "ENTSOG",
-   "title": "Winter Supply Outlook 2026/27 (with Summer 2027 overview)",
-   "url": "https://www.entsog.eu/outlooks-reviews#winter-outlooks-and-reviews",
+   "title": "Winter Supply Outlook 2026/27 including Summer 2027 overview (SO0072-26)",
+   "url": "https://www.entsog.eu/sites/default/files/2026-10/SO0072-26_Winter%20Supply%20Outlook%202026-27.pdf",
    "published": "2026-10-08",
    "access": "public",
    "status": "draft",
    "added": "2026-12-04",
-   "via": [
-    {
-     "name": "Euronews, 8 Oct 2026",
-     "url": "https://www.euronews.com/2026/10/08/eu-faces-gas-shortfall-of-up-to-15-if-severe-winter-hits-report-warns"
-    },
-    {
-     "name": "TASS, 9 Oct 2026",
-     "url": "https://tass.com/economy/2199723"
-    }
-   ],
-   "note": "Values from press coverage; the report PDF itself was not reached, so check against it. The reference case imposes a 30% stock target on 31 March (a requirement, not a forecast), so it is listed as ENTSOG's base case but left out of the base-case average.",
+   "note": "Values now from the report itself (Table 1, p. 5, and section 3). The Reference-winter runs aim for a 30% end-of-winter level, which the report calls not mandatory, so their 29% and 31% reflect that aim more than a free forecast and are kept out of the averages. Results of 11% sit at the model's floor (strategic reserves).",
    "series": [
     {
      "region": "EU",
-     "scenario": "Reference (30% target imposed)",
+     "scenario": "Reference winter, LNG Optimal",
      "case": "base",
-     "in_avg": false,
      "unit": "%",
-     "qual": "≈",
      "read": "text",
-     "where": "TASS on the report: 'around 30% by the end of March 2027'",
+     "where": "Table 1, p. 5; section 3.1, p. 26",
+     "in_avg": false,
      "points": [
-      ["2027-03-31", 30]
+      ["2027-03-31", 29]
      ]
     },
     {
      "region": "EU",
-     "scenario": "LNG tight, normal winter",
+     "scenario": "Reference winter, LNG High",
+     "case": "optimistic",
+     "unit": "%",
+     "read": "text",
+     "where": "Table 1, p. 5",
+     "in_avg": false,
+     "points": [
+      ["2027-03-31", 31]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Reference winter, LNG Optimal, Russian pipeline disrupted",
      "case": "conservative",
      "unit": "%",
      "read": "text",
-     "where": "Euronews: 'down to just 13% by March 2027'",
+     "where": "Table 1, p. 5; section 3.2, p. 28",
+     "points": [
+      ["2027-03-31", 21]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Cold winter, LNG High",
+     "case": "conservative",
+     "unit": "%",
+     "read": "text",
+     "where": "Table 1; section 3.4, p. 33",
+     "points": [
+      ["2027-03-31", 20]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "Reference winter, LNG Tight",
+     "case": "conservative",
+     "unit": "%",
+     "read": "text",
+     "where": "p. 5; section 3.1, p. 26",
      "points": [
       ["2027-03-31", 13]
      ]
     },
     {
      "region": "EU",
-     "scenario": "Russian disruption + severe winter + LNG deficit",
+     "scenario": "Cold winter, LNG Optimal (at the strategic-reserve floor)",
      "case": "conservative",
      "unit": "%",
      "read": "text",
-     "where": "TASS: 'could plunge to 11% by the end of the heating season'",
+     "where": "Table 1; section 3.4, p. 33",
      "points": [
       ["2027-03-31", 11]
+     ]
+    }
+   ],
+   "updated": "2026-12-18"
+  },
+  {
+   "id": "woodmac-ntk-2026-10-29",
+   "org": "Wood Mackenzie",
+   "short": "WoodMac",
+   "title": "Need to know: gas in Winter 2026-27",
+   "url": "https://www.woodmac.com/news/opinion/need-to-know-gas-in-winter-2026-27/",
+   "published": "2026-10-29",
+   "access": "public",
+   "status": "draft",
+   "added": "2026-12-18",
+   "note": "'Europe' as Wood Mackenzie defines it (not stated as EU-27). Ten-year normal weather and forward prices at the time; a cold winter would take storage lower (no figure given). In early September it expected 21% (press note reported by Rigzone, 10 Sep 2026).",
+   "series": [
+    {
+     "region": "EU",
+     "scenario": "Ten-year normal weather, forward prices",
+     "case": "base",
+     "unit": "%",
+     "read": "text",
+     "where": "'expect European storage to end the winter only 17% full'",
+     "points": [
+      ["2027-03-31", 17]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bnef-2026-11-04",
+   "org": "BloombergNEF",
+   "short": "BNEF",
+   "title": "European gas storage and a cold week in early December (note quoted by ZeroHedge)",
+   "url": "https://www.zerohedge.com/energy/polar-vortex-threatens-europe-one-cold-blast-could-wipe-out-octobers-gas-storage-gains",
+   "published": "2026-11-04",
+   "published_note": "date of the article quoting the BNEF note; the note's own date isn't given",
+   "access": "paywalled",
+   "status": "draft",
+   "added": "2026-12-18",
+   "note": "BNEF's Europe Perimeter (Northwest Europe, Italy, Spain and Austria), not EU-27. Values as quoted in the article: about 17% at end-March under average weather, about 15.5% if 2-8 December averaged 5°C below the 10-year normal; that is about half a point above BNEF's estimated minimum (strategic reserves).",
+   "series": [
+    {
+     "region": "EU",
+     "scenario": "Average weather",
+     "case": "base",
+     "unit": "%",
+     "read": "text",
+     "where": "'from around 17% under average weather'",
+     "qual": "≈",
+     "points": [
+      ["2027-03-31", 17]
+     ]
+    },
+    {
+     "region": "EU",
+     "scenario": "A week 5°C colder than normal (2-8 Dec)",
+     "case": "conservative",
+     "unit": "%",
+     "read": "text",
+     "where": "'would fall to about 15.5% full'",
+     "qual": "≈",
+     "points": [
+      ["2027-03-31", 15.5]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "baringa-wgo-2026-10-23",
+   "org": "Baringa",
+   "short": "Baringa",
+   "title": "European Winter Gas Outlook 2026-27",
+   "url": "https://www.baringa.com/en/industries/energy-resources/oil-gas-petrochemicals/european-winter-gas-outlook-2026-27/",
+   "published": "2026-10-23",
+   "access": "public",
+   "status": "draft",
+   "added": "2026-12-18",
+   "capacity_bcm": 114.1,
+   "note": "Normal-weather case from the public article (the full report is for subscribers): end-of-winter storage around 29 bcm, 2.5 bcm lower than last year. 'Europe' isn't defined; the article's 81 bcm at about 71% full at the start of winter implies about 114 bcm of capacity, which is used for the %.",
+   "series": [
+    {
+     "region": "EU",
+     "scenario": "Normal weather",
+     "case": "base",
+     "unit": "bcm",
+     "read": "text",
+     "where": "'end of winter storage expected to sit around 29Bcm'",
+     "qual": "≈",
+     "points": [
+      ["2027-03-31", 29]
      ]
     }
    ]
